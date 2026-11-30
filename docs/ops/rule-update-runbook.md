@@ -15,7 +15,7 @@
 | 变更 | 文件 |
 |---|---|
 | 单价、峰谷时段、模型 | `Rules/pricing.json` |
-| 法定节假日、调休、覆盖范围 | `Rules/calendar-2026.json`（未来可改名） |
+| 法定节假日、调休、覆盖范围 | `Rules/calendar-cn.json` |
 | 默认强度、提前偏移、强提醒参数、声音 | `Rules/reminder-policy.json` |
 | 文件清单、版本、校验和、生效时间 | `Rules/manifest.json` |
 
@@ -60,13 +60,13 @@
 
 ### 跨年扩展
 
-当 2027 年安排公布后：
+2026-11-30 已按此流程加入 2027 年安排（国办发明电〔2026〕10号），此后不复用 `calendar-2026.json` 名称：
 
-1. 把 2027 年放假范围加入日历文件。
-2. 将 `coverage.through` 改为 `2027-12-31`（`from` 可保持 2026-01-01）。
-3. 建议把文件重命名为 `calendar-cn.json`，并同步 `manifest.files.calendar`；旧文件名不再声明。
-4. 增加跨年测试（2026-12-31 晚间 → 2027 第一个工作日）。
-5. 更新产品文档中的覆盖范围描述。
+1. 把新年度放假范围与调休上班日加入 `calendar-cn.json`。
+2. 将 `coverage.through` 改为新年度 12-31（`from` 保持 `2026-01-01`）。
+3. 更新 `source` 为最新年度通知，并在 `notes` 保留往年文号与链接。
+4. 增加跨年测试（上一年 12-31 晚间 → 新年度第一个工作日、春节连续谷期、单日假期、覆盖终点）。
+5. 更新 `docs/product/requirements.md`、`docs/architecture/time-and-calendar.md` 与 `docs/roadmap.md` 的覆盖范围描述，并递增 `bundleVersion`。
 
 ## 5. 重算 manifest
 

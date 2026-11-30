@@ -231,7 +231,7 @@ struct SettingsModelTests {
             from: baseline.manifest.publishedAt.addingTimeInterval(3600))
         manifest["effectiveFrom"] = "2026-10-25T12:00:00+08:00"
         var files: [String: Data] = ["manifest.json": try JSONSerialization.data(withJSONObject: manifest)]
-        for name in ["pricing.json", "calendar-2026.json", "reminder-policy.json"] {
+        for name in ["pricing.json", "calendar-cn.json", "reminder-policy.json"] {
             files[name] = try Data(contentsOf: KitTestPaths.rulesDirectory.appendingPathComponent(name))
         }
         let fetcher = SuspendedSettingsFetcher(files: files)

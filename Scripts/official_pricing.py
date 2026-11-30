@@ -386,12 +386,12 @@ def prepare(report, root, expected_digest, effective_from, evidence):
         for tier in model.values():
             if set(tier) != {"peak", "valley"} or any(money(v + "元") != v for v in tier.values()) or Decimal(tier["peak"]) != 2 * Decimal(tier["valley"]):
                 raise ValueError("候选单价或倍率不符合已确认语义")
-    calendar = json.loads((root / "Rules/calendar-2026.json").read_text())
+    manifest_path = root / "Rules/manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    calendar = json.loads((root / "Rules" / manifest["files"]["calendar"]).read_text())
     if not calendar["coverage"]["from"] <= effective.date().isoformat() <= calendar["coverage"]["through"]:
         raise ValueError("生效日超出当前日历覆盖，不自动生成规则")
     now = datetime.now(timezone.utc)
-    manifest_path = root / "Rules/manifest.json"
-    manifest = json.loads(manifest_path.read_text())
     if now <= datetime.fromisoformat(manifest["publishedAt"].replace("Z", "+00:00")):
         raise ValueError("发布时间必须严格递增")
     version = "official-" + now.strftime("%Y%m%dT%H%M%SZ")

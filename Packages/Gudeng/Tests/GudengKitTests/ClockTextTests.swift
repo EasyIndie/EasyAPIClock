@@ -80,14 +80,14 @@ struct ClockTextTests {
 
     @Test("规则过期时的待确认状态")
     func unknownCopy() {
-        let now = KitFixture.date("2027-01-05T10:00:00+08:00")
-        let snapshot = KitFixture.snapshot(at: "2027-01-05T10:00:00+08:00")
+        let now = KitFixture.date("2028-01-05T10:00:00+08:00")
+        let snapshot = KitFixture.snapshot(at: "2028-01-05T10:00:00+08:00")
         #expect(snapshot.state == nil)
         #expect(ClockText.stateName(snapshot.state) == "待确认")
         #expect(ClockText.countdown(for: snapshot, now: now).value == "—")
         #expect(ClockText.menuBarTitle(for: snapshot, now: now) == "规则待更新")
         #expect(ClockText.daySummary(for: snapshot) == "日期规则待更新")
-        #expect(ClockText.priceLine(for: snapshot).contains("2026年12月31日"))
+        #expect(ClockText.priceLine(for: snapshot).contains("2027年12月31日"))
         #expect(ClockText.nextTransitionLine(for: snapshot, now: now) == "更新规则后恢复价格提醒")
     }
 
@@ -110,7 +110,7 @@ struct ClockTextTests {
         #expect(ClockText.panelStateName(snapshot.state) == "谷期")
         #expect(ClockText.panelCountdownLabel(for: snapshot) == "后进入峰期")
         #expect(ClockText.panelTransitionLine(for: snapshot, now: now) == "2026-10-26 09:00 进入峰期")
-        let unknown = KitFixture.snapshot(at: "2027-01-05T10:00:00+08:00")
+        let unknown = KitFixture.snapshot(at: "2028-01-05T10:00:00+08:00")
         #expect(ClockText.panelStateName(unknown.state) == "待确认")
         #expect(ClockText.panelCountdownLabel(for: unknown) == "下次切换待确认")
     }
@@ -144,8 +144,8 @@ struct ClockTextTests {
             ClockText.panelAccessibilityLabel(
                 for: KitFixture.snapshot(at: "2026-10-21T08:59:01+08:00"), now: imminent)
                 == "当前低价时段。模型单价较峰期低 50%。即将切换。")
-        let expired = KitFixture.date("2027-01-05T10:00:00+08:00")
-        let unknown = KitFixture.snapshot(at: "2027-01-05T10:00:00+08:00")
+        let expired = KitFixture.date("2028-01-05T10:00:00+08:00")
+        let unknown = KitFixture.snapshot(at: "2028-01-05T10:00:00+08:00")
         let label = ClockText.panelAccessibilityLabel(for: unknown, now: expired)
         #expect(label.hasPrefix("价格状态待确认。"))
         #expect(!label.contains("距离下次切换"))

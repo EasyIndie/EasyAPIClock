@@ -54,7 +54,7 @@
 
 从 [GitHub Releases](https://github.com/EasyIndie/EasyAPIClock/releases/latest) 下载 `EasyAPIClock-v1.0.0.zip`，解压后把「谷蹬」拖入「应用程序」文件夹。应用只在菜单栏显示入口，不打开常驻窗口或 Dock 窗口；收起面板时点击菜单栏图标重开，主面板右下电源图标用于退出。开发机当前安装的是 `v1.0.0` 正式公证包；开发时也可用 `make run-mac` 或 `.build` 下的 Debug 包。
 
-开发构建放在隐藏的 `.build` 目录，不是日常入口。公开构建使用 Developer ID 签名与 Apple 公证；已验证 macOS 27.0.1 arm64 与 macOS 13.7.8 Intel，macOS 14/15 与 macOS 13 arm64 未实测。规则覆盖至 2026-12-31，2027 官方安排公布后通过规则包更新。
+开发构建放在隐藏的 `.build` 目录，不是日常入口。公开构建使用 Developer ID 签名与 Apple 公证；已验证 macOS 27.0.1 arm64 与 macOS 13.7.8 Intel，macOS 14/15 与 macOS 13 arm64 未实测。规则覆盖至 2027-12-31；2027 年安排已内置，后续年度通过规则包更新，无需重装应用。
 
 ## 快速开始
 

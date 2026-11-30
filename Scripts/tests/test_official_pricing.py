@@ -86,21 +86,23 @@ class OfficialPricingTests(unittest.TestCase):
     def test_prepare_requires_verified_digest_and_effective_date(self):
         report = self.changed_report()
         before = (self.root / "Rules/pricing.json").read_bytes()
-        for digest, effective in [("bad", "2026-10-28T09:00:00+08:00"), (report["digest"], "2026-10-28T09:00:00"), (report["digest"], "2027-01-01T09:00:00+08:00")]:
+        for digest, effective in [("bad", "2026-10-28T09:00:00+08:00"), (report["digest"], "2026-10-28T09:00:00"), (report["digest"], "2028-01-01T09:00:00+08:00")]:
             with self.assertRaises(ValueError):
                 m.prepare(report, self.root, digest, effective, m.SOURCE)
             self.assertEqual((self.root / "Rules/pricing.json").read_bytes(), before)
 
     def test_candidate_is_atomic_in_scope_and_updates_snapshot(self):
         report = self.changed_report()
-        old_calendar = (self.root / "Rules/calendar-2026.json").read_bytes()
+        calendar_path = self.root / "Rules" / json.loads(
+            (self.root / "Rules/manifest.json").read_text())["files"]["calendar"]
+        old_calendar = calendar_path.read_bytes()
         old_policy = (self.root / "Rules/reminder-policy.json").read_bytes()
         with patch.object(m, "datetime", FixedDate):
             m.prepare(report, self.root, report["digest"], "2026-10-28T09:00:00+08:00", m.SOURCE)
         prices = json.loads((self.root / "Rules/pricing.json").read_text())
         self.assertEqual(prices["models"][0]["tiers"][0]["valley"], "0.03")
         self.assertEqual(prices["weeklyPeakWindows"], json.loads((ROOT / "Rules/pricing.json").read_text())["weeklyPeakWindows"])
-        self.assertEqual((self.root / "Rules/calendar-2026.json").read_bytes(), old_calendar)
+        self.assertEqual(calendar_path.read_bytes(), old_calendar)
         self.assertEqual((self.root / "Rules/reminder-policy.json").read_bytes(), old_policy)
         manifest = json.loads((self.root / "Rules/manifest.json").read_text())
         for key, file in manifest["files"].items():
