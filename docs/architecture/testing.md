@@ -22,7 +22,7 @@ make check                                    # 规则 + 测试 + 格式 + 双�
 | 强提醒保留 | 刷新时不取消进行中的重复，窗口外/非强提醒移除 | `StrongRepeatRetentionTests` |
 | 界面文案 | 倒计时、菜单栏、日期摘要、通知文案 | `ClockTextTests` / `ReminderCopyTests` |
 
-当前共 **77** 个测试，全部为 Swift Testing。
+当前共 **83** 个 `@Test` 用例（以 `swift test` 输出为准），全部为 Swift Testing。
 
 ## 确定性规则
 
@@ -44,6 +44,7 @@ make check                                    # 规则 + 测试 + 格式 + 双�
 - 跨时区（UTC 输入）仍按北京时间。
 - 当前窗口与下一窗口时长。
 - coverage 过期、开始前、周末超出覆盖、下次切换越过覆盖。
+- 内置 2026–2027 跨年、2027 春节连续谷期、单日假期、调休周末与 2027-12-31 覆盖终点。
 
 ### 规则包
 

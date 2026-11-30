@@ -19,15 +19,68 @@ struct RuleBundleTests {
     @Test("仓库内置规则包可通过校验")
     func loadsRepositoryRules() throws {
         let bundle = try RuleBundleLoader.load(from: TestPaths.rulesDirectory)
-        #expect(bundle.manifest.bundleVersion == "2026.10.23")
+        #expect(bundle.manifest.bundleVersion == "2026.11.30")
         #expect(bundle.ruleSet.pricing.models.count == 2)
         #expect(bundle.ruleSet.pricing.models.flatMap(\.tiers).count == 6)
-        #expect(bundle.ruleSet.calendar.holidays.count == 7)
-        #expect(bundle.ruleSet.calendar.coverage.through == Fixture.localDate("2026-12-31"))
+        #expect(bundle.ruleSet.calendar.holidays.count == 14)
+        #expect(bundle.ruleSet.calendar.coverage.from == Fixture.localDate("2026-01-01"))
+        #expect(bundle.ruleSet.calendar.coverage.through == Fixture.localDate("2027-12-31"))
+        #expect(
+            bundle.ruleSet.calendar.source.url
+                == URL(string: "https://www.gov.cn/zhengce/content/202611/content_7085101.htm")
+        )
         #expect(
             bundle.ruleSet.pricing.source.url == URL(string: "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/")
         )
         #expect(bundle.ruleSet.reminderPolicy.defaultIntensity == .medium)
+    }
+
+    @Test("2027 年日历覆盖跨年、春节与单日假期")
+    func supports2027Calendar() throws {
+        let bundle = try RuleBundleLoader.load(from: TestPaths.rulesDirectory)
+        let engine = ClockEngine(rules: bundle.ruleSet)
+
+        let newYearEve = engine.snapshot(at: Fixture.date("2026-12-31T23:30:00+08:00"))
+        #expect(newYearEve.dayKind == .weekday)
+        #expect(newYearEve.state == .valley)
+        #expect(newYearEve.nextChangeAt == Fixture.date("2027-01-04T09:00:00+08:00"))
+
+        let newYear = engine.snapshot(at: Fixture.date("2027-01-01T10:00:00+08:00"))
+        #expect(newYear.dayKind == .holiday(name: "元旦"))
+        #expect(newYear.state == .valley)
+        #expect(newYear.nextChangeAt == Fixture.date("2027-01-04T09:00:00+08:00"))
+
+        let springFestivalEve = engine.snapshot(at: Fixture.date("2027-02-04T18:00:00+08:00"))
+        #expect(springFestivalEve.state == .valley)
+        #expect(springFestivalEve.nextChangeAt == Fixture.date("2027-02-15T09:00:00+08:00"))
+
+        let springFestival = engine.snapshot(at: Fixture.date("2027-02-05T10:00:00+08:00"))
+        #expect(springFestival.dayKind == .holiday(name: "春节"))
+        #expect(springFestival.state == .valley)
+
+        let makeupSunday = engine.snapshot(at: Fixture.date("2027-02-14T10:00:00+08:00"))
+        #expect(makeupSunday.dayKind == .weekend)
+        #expect(makeupSunday.state == .valley)
+        #expect(makeupSunday.nextChangeAt == Fixture.date("2027-02-15T09:00:00+08:00"))
+
+        let dragonBoat = engine.snapshot(at: Fixture.date("2027-06-09T10:00:00+08:00"))
+        #expect(dragonBoat.dayKind == .holiday(name: "端午节"))
+        #expect(dragonBoat.nextChangeAt == Fixture.date("2027-06-10T09:00:00+08:00"))
+    }
+
+    @Test("覆盖止于 2027-12-31，之后降级为待确认")
+    func expiresAfter2027() throws {
+        let bundle = try RuleBundleLoader.load(from: TestPaths.rulesDirectory)
+        let engine = ClockEngine(rules: bundle.ruleSet)
+
+        let lastDay = engine.snapshot(at: Fixture.date("2027-12-31T18:00:00+08:00"))
+        #expect(lastDay.state == .valley)
+        #expect(lastDay.nextChangeAt == nil)
+        #expect(lastDay.issue == .calendarExpired(through: Fixture.localDate("2027-12-31")))
+
+        let nextYear = engine.snapshot(at: Fixture.date("2028-01-04T10:00:00+08:00"))
+        #expect(nextYear.state == nil)
+        #expect(nextYear.issue == .calendarExpired(through: Fixture.localDate("2027-12-31")))
     }
 
     @Test("内置价格快照与官方页面一致")

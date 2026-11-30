@@ -166,7 +166,7 @@ Apps/iOS  ──┴──> GudengKit ──> GudengRuntime ──> GudengCore
 - 强提醒使用有界重复的系统通知，不是独立浮层，也无法覆盖专注模式/静音。
 - 规则包只有 SHA-256 完整性校验，没有数字签名；信任根是 HTTPS、GitHub 仓库控制权与 Actions 权限。
 - 规则默认托管在 `raw.githubusercontent.com/.../rules`；依赖 GitHub 可用性，raw CDN 可能缓存数分钟；仓库转私有后客户端无法匿名读取。
-- 2026 年之后没有内置节假日数据；2027 年安排公布前会显示「规则待更新」。
+- 内置节假日数据覆盖至 2027-12-31（含 2027 年国办发明电〔2026〕10号安排）；2028 年及以后在官方安排发布并通过规则包更新前会显示「规则待更新」。
 - 2026-10-24 macOS 27 已初验界面、规则更新/离线回退、退出、偏好持久化与通知授权拒绝；通知投递、强提醒、睡眠唤醒、权限允许路径与 macOS 14/15 尚待验证，见 `docs/ops/platform-validation.md`。
 - Developer ID 签名已完成；`make package-mac` 必须在 GUI 会话运行，SSH 会话访问 login keychain 会返回 `errSecInternalComponent`。本机 notary profile 尚未配置；CI 使用 EasyIndie 组织共享凭据（`secrets: inherit`），2026-10-27 运行已验证签名、公证与 staple 成功。
 - 旧Developer ID构建曾返回denied；2026-10-27稳定安装版已为authorized，预览系统送达/清理已验，横幅可见、声音与完整正式矩阵仍未完成。不要据旧记录擅自清理系统通知或BTM。

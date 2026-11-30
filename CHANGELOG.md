@@ -2,6 +2,13 @@
 
 本项目遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 与 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased]
+
+### 规则
+
+- 新增 2027 年法定节假日安排（国办发明电〔2026〕10号），日历文件统一为 `Rules/calendar-cn.json`，覆盖 2026-01-01 至 2027-12-31；规则包版本 `2026.11.30`。已安装用户在检查规则更新后自动获取，无需重装应用。
+- 补充跨年、2027 春节连续谷期、单日假期、调休周末与覆盖终点测试；2028 年安排发布前覆盖外仍显示「规则待更新」。
+
 ## [1.0.0] - 2026-10-28
 
 首个公开 MVP（仅 macOS）。iOS 交互设计与英文界面不在 MVP 范围，后续单独排期。

@@ -8,7 +8,7 @@
 Rules/
   manifest.json          清单：文件、校验和、版本、发布/生效时间
   pricing.json           峰期窗口、模型、计费项、来源
-  calendar-2026.json     日期覆盖、法定节假日、调休上班日
+  calendar-cn.json       日期覆盖、法定节假日、调休上班日
   reminder-policy.json   默认强度、提前偏移、强提醒参数、声音
 ```
 
@@ -19,12 +19,12 @@ Rules/
 ```json
 {
   "schemaVersion": 1,
-  "bundleVersion": "2026.10.23",
-  "publishedAt": "2026-10-23T02:00:00+08:00",
-  "effectiveFrom": "2026-10-23T00:00:00+08:00",
+  "bundleVersion": "2026.11.30",
+  "publishedAt": "2026-11-30T17:00:00+08:00",
+  "effectiveFrom": "2026-11-30T00:00:00+08:00",
   "files": {
     "pricing": "pricing.json",
-    "calendar": "calendar-2026.json",
+    "calendar": "calendar-cn.json",
     "reminderPolicy": "reminder-policy.json"
   },
   "sha256": {
@@ -83,23 +83,24 @@ Rules/
 - `models` 至少一项；`tiers` 至少一项；至少一个 `valley > 0` 才能推导倍率。
 - `timeZone` 必须为 `Asia/Shanghai`。
 
-## calendar-2026.json
+## calendar-cn.json
 
 ```json
 {
   "schemaVersion": 1,
-  "version": "2026.1",
+  "version": "2027.1",
   "timeZone": "Asia/Shanghai",
   "source": {
-    "name": "国务院办公厅关于2026年部分节假日安排的通知（国办发明电〔2025〕7号）",
-    "url": "https://www.gov.cn/zhengce/content/202511/content_7047090.htm",
-    "checkedAt": "2026-10-23T10:00:00+08:00"
+    "name": "国务院办公厅关于2027年部分节假日安排的通知（国办发明电〔2026〕10号）",
+    "url": "https://www.gov.cn/zhengce/content/202611/content_7085101.htm",
+    "checkedAt": "2026-11-30T17:00:00+08:00"
   },
-  "coverage": { "from": "2026-01-01", "through": "2026-12-31" },
+  "coverage": { "from": "2026-01-01", "through": "2027-12-31" },
   "holidays": [
-    { "name": "国庆节", "from": "2026-10-01", "through": "2026-10-07" }
+    { "name": "国庆节", "from": "2026-10-01", "through": "2026-10-07" },
+    { "name": "春节", "from": "2027-02-05", "through": "2027-02-13" }
   ],
-  "makeupWorkdays": ["2026-10-10"],
+  "makeupWorkdays": ["2026-10-10", "2027-02-14"],
   "notes": ["调休上班的周末仍视为谷期。"]
 }
 ```
@@ -107,7 +108,8 @@ Rules/
 - `coverage` 含首尾。超出范围的 **工作日** 无法确认；周末仍可确认为谷。
 - `holidays` 必须落在 coverage 内、互不重叠、单项不超过 62 天。
 - `makeupWorkdays` 仅作记录。DeepSeek 官方文字把「周末」整体定义为谷，因此补班周末 **不改为峰**；这是有意的产品决策，见 [ADR-0003](../adr/0003-holiday-calendar.md)。
-- 每年新增一个日历文件（例如 `calendar-2027.json`），并更新 manifest 的 `files.calendar` 与 `coverage`。不要删除旧年份文件直到确定不再需要。
+- 一个日历文件可以包含多个年度（当前 `calendar-cn.json` 覆盖 2026–2027）。新增年度时扩展 `coverage.through` 并追加该年 `holidays` / `makeupWorkdays`，同时更新 `source` 与 `source.checkedAt`；不要用未发布的安排延长覆盖。
+- 覆盖终点之后的工作日显示「规则待更新」，不要为了“看起来完整”而继续延长 coverage。
 
 ## reminder-policy.json
 
@@ -181,6 +183,7 @@ GET <base>/manifest.json
        └─ 重新计算并替换提醒计划
 ```
 
+- 客户端只按 manifest 中的文件名下载，不硬编码日历文件名；已安装的 1.0.0 可直接获取包含 2027 日历的 `2026.11.30` 规则包，无需重装应用。
 - 只允许 HTTPS；仅 `localhost` / `127.0.0.1` 允许 HTTP 开发。
 - 默认 base URL：`https://raw.githubusercontent.com/EasyIndie/EasyAPIClock/rules`。
 - `URLSession` 使用 `reloadIgnoringLocalCacheData` 并发送 `Cache-Control: no-cache`。
