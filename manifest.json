@@ -1,0 +1,17 @@
+{
+  "bundleVersion" : "2026.11.30",
+  "effectiveFrom" : "2026-11-30T00:00:00+08:00",
+  "files" : {
+    "calendar" : "calendar-cn.json",
+    "pricing" : "pricing.json",
+    "reminderPolicy" : "reminder-policy.json"
+  },
+  "notes" : "新增 2027 年法定节假日安排（国办发明电〔2026〕10号），日历覆盖扩展至 2027-12-31；价格与提醒策略不变。",
+  "publishedAt" : "2026-11-30T17:00:00+08:00",
+  "schemaVersion" : 1,
+  "sha256" : {
+    "calendar" : "749cf1a3bf0dbfd7da6b12e9bc37d1faaad6277e4e7b58c0bf23f3e6e7e43a79",
+    "pricing" : "fc06e685e82015a82507535bce1ccc68df88b0a7662360e38316c76712a78500",
+    "reminderPolicy" : "cdde7bf4912b9a99f03dd2932a43c4858b998f290fdd710ff5f271d3f3765d1e"
+  }
+}
