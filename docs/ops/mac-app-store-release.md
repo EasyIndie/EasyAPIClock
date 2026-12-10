@@ -1,0 +1,145 @@
+# Mac App Store 发布手册
+
+跟踪 issue #19。核对：2026-12-10。本文是**仓库侧可执行部分**的说明；商店侧动作（创建应用记录、上传构建、提交审核）必须由维护者用有权限的 Apple 账号手动完成。
+
+范围约束：
+
+- 保留现有 GitHub Release（Developer ID + 公证 + ZIP/DMG）流程，不改 GudengCore / GudengRuntime / GudengKit 的分层。
+- 不新增与上架无关的产品功能；不为了审核增加常驻主窗口。
+- **没有维护者明确授权时，不上传构建、不提交审核、不创建 App Store Connect 记录、不修改 Apple 账号配置。** 本仓库脚本本身不联网上传。
+
+## 1. 现状（2026-12-10）
+
+| 项目 | 状态 | 证据 / 待办 |
+|---|---|---|
+| 菜单栏产品形态 | 可保留 | `MenuBarExtra` + `LSUIElement=true`；审核备注说明无常驻主窗口 |
+| App Sandbox | 已启用 | `Apps/Mac/GudengMac.entitlements`；归档脚本与校验脚本会断言 |
+| 网络客户端权限 | 已启用 | 仅规则包 HTTPS 请求 |
+| 本地通知 | 已实现 | `UserNotificationScheduler`；沙盒签名构建的通知矩阵仍待实测 |
+| 登录时启动 | 已实现 | `SMAppService.mainApp`，仅用户主动开启后注册 |
+| 规则更新内容 | 声明式数据 | 有限 JSON + manifest + SHA-256；无脚本、无远程代码 |
+| 商店构建流程 | 本轮新增 | `make mas-archive` / `make mas-validate` + 本手册 |
+| 商店实际归档 | **未执行** | 需要 App Store 分发证书与描述文件；本轮没有证书，不能声称已通过 Validate |
+| 隐私政策 | 本轮新增 | `site/privacy.html`（公开页面）+ 应用内「通用 → 隐私政策」入口 |
+| PrivacyInfo.xcprivacy | 本轮新增 | 无跟踪、无数据收集声明；macOS 当前不强制 required-reason 清单 |
+| App Privacy 问卷 | 草稿 | 见 `docs/ops/privacy-data-flow.md`，需按真实数据流复核后填写 |
+| 商店素材 / 元数据 | 草稿 | 见 `docs/ops/mac-app-store-metadata.md`；截图仍需真实设备制作 |
+| 沙盒运行时矩阵 | **未完成** | 阶段 3 清单逐项留待商店签名构建实测 |
+
+## 2. 阶段 0：前置条件（人工）
+
+- [ ] 确认 Apple Developer Program 团队可用，并有 App Store Connect 的 App Manager 权限。
+- [ ] 在开发者账号中确认/注册 `com.easyindie.easyapiclock`，上传首个构建后不得再改。
+- [ ] 确认应用名称「谷蹬」、SKU、主语言（简体中文）、销售地区与版权信息。
+- [ ] 确认提交用 Mac 与 Xcode 版本；记录可用的 Apple silicon / Intel 验证设备。
+
+Bundle ID 上传后不可更改。若需换团队或换 ID，必须在**首次上传前**完成，并同步 `project.yml`、文档与本手册。
+
+## 3. 阶段 1：归档与导出
+
+### 3.1 前置
+
+```bash
+make doctor
+make check                      # 规则 + 测试 + 格式 + 双端构建
+security find-identity -v -p codesigning   # 需要 Apple Distribution 证书
+```
+
+在 Xcode 中打开 `GudengClock.xcodeproj`，为 `GudengMac` 选择团队并确认 **Automatically manage signing**；或者在命令行提供团队：
+
+```bash
+DEVELOPMENT_TEAM=ABCDE12345 make mas-archive
+```
+
+`Scripts/archive-mas.sh` 会：
+
+1. 校验项目、Xcode 与 Apple Distribution 证书存在（缺证书直接失败，不降级为 ad-hoc）。
+2. 以 Release、`generic/platform=macOS`、`arm64 + x86_64`、自动签名归档到 `.build/MAS/GudengMac.xcarchive`。
+3. 调用 `Scripts/validate-mas.sh` 做本地校验（见 3.3）。
+4. 生成 `ExportOptions-app-store.plist`（`method=app-store-connect`、自动签名、团队 ID），导出到 `.build/MAS/export/GudengMac.pkg`。
+5. 再次校验导出的 pkg。
+
+只归档、不导出：`MAS_SKIP_EXPORT=1 DEVELOPMENT_TEAM=... make mas-archive`。
+旧版 Xcode 导出方法名不同：`MAS_EXPORT_METHOD=app-store DEVELOPMENT_TEAM=... make mas-archive`。
+
+脚本**不会**上传、提交审核或创建 App Store Connect 记录。
+
+### 3.2 与站外发布渠道隔离
+
+| 渠道 | 签名 | 产物 | 入口 |
+|---|---|---|---|
+| 站外 | Developer ID Application + 公证 | zip / dmg | `make package-mac` / `make package-mac-notarized` |
+| 商店 | Apple Distribution + 商店描述文件 | `.xcarchive` / `.pkg` | `make mas-archive` |
+
+两者不共用产物、不共用导出配置。商店版本不包含任何应用自更新机制；规则包是内容数据更新，客户端程序更新只通过商店。
+
+### 3.3 本地校验
+
+```bash
+make mas-validate MAS_ARTIFACT=.build/MAS/export/GudengMac.pkg
+Scripts/validate-mas.sh .build/MAS/GudengMac.xcarchive
+```
+
+校验项：Bundle ID、版本 / 纯数字构建号、最低系统 13.0、`LSUIElement`、类别、出口合规声明、arm64 + x86_64、内置 `Rules/manifest.json`、`PrivacyInfo.xcprivacy`、`codesign --verify --deep --strict`、分发签名身份、App Sandbox、网络客户端权限、无 `get-task-allow`、描述文件团队 / application-identifier / 到期时间、pkg 不是 Developer ID Installer 签名。
+
+本脚本只做本地静态检查：不联网、不访问 App Store Connect，也不能替代 Apple 的 Validate。
+
+### 3.4 商店侧 Validate（人工，需授权）
+
+- 方式 A：Xcode → Window → Organizer → 选中 Archive → **Validate App**（需要账号已登录）。
+- 方式 B：Transporter.app 拖入 `.pkg` 并点击 **Verify**。
+- 处理全部阻断错误；警告需逐条记录判断理由。
+
+## 4. 阶段 2：隐私与审核边界
+
+- 数据流与 App Privacy 答案：`docs/ops/privacy-data-flow.md`。
+- 公开政策页：`site/privacy.html` → `https://easyindie.github.io/EasyAPIClock/privacy.html`（Pages workflow 部署）。
+- 应用内入口：设置 →「通用」→「隐私政策」，URL 来自 Info.plist 的 `GudengPrivacyPolicyURL`（只接受 HTTPS，未配置时显示「隐私政策地址未配置」，不静默隐藏）。
+- 规则更新说明（供审核备注使用）：更新内容仅为价格、日期与提醒策略三类声明式 JSON；客户端校验 manifest、SHA-256 与字段语义后才替换，失败回退旧版本；不接受远程脚本、表达式或可执行代码；不通过更新增加新功能或绕过审核。
+
+## 5. 阶段 3：沙盒签名构建的运行时验收（待执行）
+
+必须在**商店签名**构建上逐项记录（通过 / 受限 / 失败 + 证据），不能用 ad-hoc 或 Developer ID 构建替代：
+
+- [ ] 沙盒容器内规则缓存、偏好与规则下载的读写。
+- [ ] 规则更新成功 / 失败 / 超时 / 校验失败回退。
+- [ ] 通知授权允许与拒绝、真实切换提醒、强提醒停止、关闭面板、退出应用、重启不补发。
+- [ ] 专注模式、静音、睡眠 / 唤醒行为（不承诺穿透系统策略）。
+- [ ] 登录时启动仅用户开启后注册、关闭后注销、重新登录生效。
+- [ ] macOS 13 及当前支持的 macOS 版本；Apple silicon 与 Intel（若继续通用二进制）。
+- [ ] 崩溃、日志、网络失败提示与权限拒绝后的降级体验。
+
+未完成的项继续如实标注，不写成已通过。记录位置：`docs/ops/platform-validation.md`。
+
+## 6. 阶段 4：素材与元数据
+
+清单与可直接粘贴的文案：`docs/ops/mac-app-store-metadata.md`。要点：
+
+- 截图 16:10，1280×800 / 1440×900 / 2560×1600 / 2880×1800，PNG 无 alpha，至少 1 张、至多 10 张；必须展示真实菜单栏与面板，不伪造功能。
+- 334×322pt 面板截图不能直接当商店截图，需要放在合规画布中并保留真实菜单栏。
+- 支持 URL、营销 URL、版权、类别、年龄分级、出口合规问答与审核备注全部填齐。
+
+## 7. 阶段 5：上传、TestFlight 与送审（人工，需授权）
+
+1. Xcode Organizer 上传，或 Transporter 上传 `.pkg`。
+2. 在 App Store Connect 等待处理完成，处理所有错误与重要警告。
+3. 通过 TestFlight 安装商店构建，按阶段 3 清单验收。
+4. 复核隐私信息、截图、描述、审核备注、定价与销售地区。
+5. 确认发布方式（审核通过后手动发布或自动发布）。
+6. **由维护者明确确认后**提交 App Review。
+
+本仓库没有任何自动上传或自动送审的工作流；阶段 6 的自动化在首轮手动上架成功后再评估。
+
+## 8. 回滚
+
+- 商店版本：在 App Store Connect 停止分发当前版本并提交修复构建；版本号必须递增，不能覆盖已上传的构建。
+- 规则包：按 `docs/ops/rule-update-runbook.md` 发布修正版本；商店更新不能用于紧急修正规则，规则仍由规则包渠道处理。
+
+## 9. 参考
+
+- [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/)
+- [Upload builds](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds)
+- [Screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications)
+- [App privacy details](https://developer.apple.com/app-store/app-privacy-details/)
+- [Privacy manifest files](https://developer.apple.com/documentation/bundleresources/privacy-manifest-files)
+- [Distribute an app through the App Store](https://help.apple.com/xcode/mac/current/en.lproj/dev31de635e5.html)

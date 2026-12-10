@@ -159,6 +159,8 @@ Apps/iOS  ──┴──> GudengKit ──> GudengRuntime ──> GudengCore
 | UI 布局/文案 | `docs/product/design-macos.md`、`ClockText`/`ReminderCopy`、测试 |
 | 工程结构/构建 | `README.md`、`docs/architecture/overview.md`、CI |
 | 发布流程 | `docs/ops/release.md`、`CHANGELOG.md` |
+| Mac App Store 流程 | `docs/ops/mac-app-store-release.md`、`docs/ops/mac-app-store-metadata.md`、`CHANGELOG.md` |
+| 隐私政策 / 数据流 / PrivacyInfo | `site/privacy.html`、`docs/ops/privacy-data-flow.md`、`Apps/Mac/PrivacyInfo.xcprivacy`、`ClockText` |
 
 ## 11. 已知限制（不要假装已解决）
 
