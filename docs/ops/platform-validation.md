@@ -417,8 +417,8 @@ Developer ID本地签名的谷蹬安装在/Applications/谷蹬.app，旧开发�
 | 睡眠 / 唤醒后不补发 | 通过 | 15:19:18 进入 Sleep，15:24:19 由 RTC 维护 DarkWake；进程 pid 未变化（71552），唤醒后无新增投递或重放通知，规则仍为已下载 2026.11.30，设置可正常打开 |
 | 关闭面板后进程存活 | 通过 | 5 次开关 + 设置往返 + 20s 空转，进程存活，无新崩溃报告 |
 | 退出应用 / 重新启动 | 通过 | 退出后进程结束；重启后规则 2026.11.30、偏好、最近尝试记录保留；无历史通知重放（只有去重移除） |
-| 登录项注册 / 注销 | 通过 | `backgroundtaskmanagementd` 日志有 register/unregister（`2.com.easyindie.easyapiclock`）；13:28 注销成功恢复关闭。15:31 复查时登录项再次为开启（维护者操作或应用注册），等待重新登录验证 |
-| 登录项重新登录生效 | 通过 | 2026-12-10 15:38 注销后重新登录，谷蹬由 launchd 自动启动：pid 76352、ppid=1、启动时间 15:38:48，路径 `/Applications/GudengMac.app`，无手动启动。登录前登录项为开启；菜单栏可见性由维护者目视确认 |
+| 登录项注册 / 注销 | 通过 | `backgroundtaskmanagementd` 日志有 register/unregister（`2.com.easyindie.easyapiclock`）；13:28 注销成功恢复关闭；15:31 后登录项开启，重新登录验证通过 |
+| 登录项重新登录生效 | 通过 | 2026-12-10 15:38 注销后重新登录，谷蹬由 launchd 自动启动：pid 76352、ppid=1、启动时间 15:38:48，路径 `/Applications/GudengMac.app`，无手动启动；维护者确认菜单栏可见。维护者决定保留「登录时启动」开启 |
 | macOS 27.2 arm64 | 通过 | 本机 macOS 27.2（Xcode 27.2），以上记录均在此系统 |
 | macOS 13 / 14 / 15 | 待执行 | 无设备；不得写成已通过 |
 | Apple silicon / Intel | 部分 | 通用二进制静态校验通过；Intel 真机未测，Apple silicon 已运行 |
