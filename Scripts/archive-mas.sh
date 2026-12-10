@@ -16,6 +16,8 @@
 #   MAS_EXPORT_METHOD  导出方式，默认 app-store-connect（Xcode 15.3+）
 #   MAS_SKIP_EXPORT=1  只归档与本地校验，不导出 pkg
 #
+# 用法补充：--export-only 复用已有 Archive 只做导出与复验（不重新归档）。
+#
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -27,6 +29,11 @@ CONFIGURATION="Release"
 OUT_DIR="$ROOT/.build/MAS"
 EXPORT_METHOD="${MAS_EXPORT_METHOD:-app-store-connect}"
 SKIP_EXPORT="${MAS_SKIP_EXPORT:-0}"
+EXPORT_ONLY=0
+
+if [[ "${1:-}" == "--export-only" ]]; then
+  EXPORT_ONLY=1
+fi
 
 fail() {
   echo "归档失败：$*" >&2
@@ -57,6 +64,11 @@ fi
 
 mkdir -p "$OUT_DIR"
 
+if [[ "$EXPORT_ONLY" == "1" ]]; then
+  [[ -d "$OUT_DIR/GudengMac.xcarchive" ]] || fail "没有可复用的 Archive：$OUT_DIR/GudengMac.xcarchive"
+  echo "复用已有 Archive：$OUT_DIR/GudengMac.xcarchive"
+fi
+
 echo "检查分发证书…"
 IDENTITIES="$(security find-identity -v -p codesigning 2>/dev/null || true)"
 if ! echo "$IDENTITIES" | grep -q 'Apple Distribution'; then
@@ -71,29 +83,37 @@ else
 fi
 
 ARCHIVE="$OUT_DIR/GudengMac.xcarchive"
-rm -rf "$ARCHIVE"
 
-echo
-echo "归档 Release（自动签名，团队 ${DEVELOPMENT_TEAM}）…"
-# 归档不能关闭签名：App Store 构建必须使用分发证书与描述文件。
-# ARCHS 保持通用二进制策略，与站外发布一致。
-xcodebuild -project "$PROJECT" \
-  -scheme "$SCHEME" \
-  -configuration "$CONFIGURATION" \
-  -destination 'generic/platform=macOS' \
-  -archivePath "$ARCHIVE" \
-  DEVELOPMENT_TEAM="$DEVELOPMENT_TEAM" \
-  CODE_SIGN_STYLE=Automatic \
-  ARCHS="arm64 x86_64" \
-  ONLY_ACTIVE_ARCH=NO \
-  -allowProvisioningUpdates \
-  archive
+if [[ "$EXPORT_ONLY" == "1" ]]; then
+  echo
+  echo "校验已有 Archive…"
+  "$ROOT/Scripts/validate-mas.sh" "$ARCHIVE"
+else
+  rm -rf "$ARCHIVE"
 
-[[ -d "$ARCHIVE" ]] || fail "归档未生成：$ARCHIVE"
+  echo
+  echo "归档 Release（自动签名，团队 ${DEVELOPMENT_TEAM}）…"
+  # 归档不能关闭签名：App Store 构建必须签名并带描述文件。
+  # 自动签名会先用 Apple Development 签 Archive，导出时再重签为分发证书。
+  # ARCHS 保持通用二进制策略，与站外发布一致。
+  xcodebuild -project "$PROJECT" \
+    -scheme "$SCHEME" \
+    -configuration "$CONFIGURATION" \
+    -destination 'generic/platform=macOS' \
+    -archivePath "$ARCHIVE" \
+    DEVELOPMENT_TEAM="$DEVELOPMENT_TEAM" \
+    CODE_SIGN_STYLE=Automatic \
+    ARCHS="arm64 x86_64" \
+    ONLY_ACTIVE_ARCH=NO \
+    -allowProvisioningUpdates \
+    archive
 
-echo
-echo "校验 Archive…"
-"$ROOT/Scripts/validate-mas.sh" "$ARCHIVE"
+  [[ -d "$ARCHIVE" ]] || fail "归档未生成：$ARCHIVE"
+
+  echo
+  echo "校验 Archive…"
+  "$ROOT/Scripts/validate-mas.sh" "$ARCHIVE"
+fi
 
 if [[ "$SKIP_EXPORT" == "1" ]]; then
   echo

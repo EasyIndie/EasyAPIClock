@@ -65,13 +65,26 @@ plist_raw() {
   plutil -extract "$2" raw -o - "$1" 2>/dev/null || true
 }
 
+entitlement_raw() {
+  # entitlement_raw <plist> <key>
+  # plutil 把 "." 当作 keypath 分隔符，而 entitlement 名称本身含点号；
+  # 这里用 PlistBuddy 的 ":" 分隔语法读取，避免静默读到空值。
+  /usr/libexec/PlistBuddy -c "Print :$2" "$1" 2>/dev/null || true
+}
+
 APP=""
 ARCHIVE=""
 PKG=""
+# 自动签名时 Xcode 会用 Apple Development 签 Archive，导出阶段再重签为
+# 商店分发证书。两阶段的签名/权限要求不同，必须分开判断。
+STAGE="store"
 
 case "$TARGET" in
   *.pkg) PKG="$TARGET" ;;
-  *.xcarchive) ARCHIVE="$TARGET" ;;
+  *.xcarchive)
+    ARCHIVE="$TARGET"
+    STAGE="archive"
+    ;;
   *.app) APP="$TARGET" ;;
   *) fail "无法识别的产物类型：${TARGET}（支持 .app / .xcarchive / .pkg）" ;;
 esac
@@ -216,6 +229,8 @@ if echo "$SIGN_INFO" | grep -q 'Authority=Developer ID Application'; then
 fi
 if echo "$SIGN_INFO" | grep -qE 'Authority=(Apple Distribution|3rd Party Mac Developer Application)'; then
   ok "签名身份为 App Store 分发证书"
+elif [[ "$STAGE" == "archive" ]] && echo "$SIGN_INFO" | grep -q 'Authority=Apple Development'; then
+  ok "Archive 使用 Apple Development 签名（自动签名的正常行为）；导出 pkg 时必须重签为分发证书"
 else
   echo "$SIGN_INFO" | sed 's/^/  /' >&2
   fail "未找到 Apple Distribution / 3rd Party Mac Developer Application 签名。"
@@ -235,16 +250,21 @@ if ! plutil -lint "$ENTITLEMENTS" >/dev/null 2>&1; then
   fail "entitlements 不是有效 plist。"
 fi
 
-SANDBOX="$(plist_raw "$ENTITLEMENTS" com.apple.security.app-sandbox)"
-NETWORK="$(plist_raw "$ENTITLEMENTS" com.apple.security.network.client)"
+SANDBOX="$(entitlement_raw "$ENTITLEMENTS" com.apple.security.app-sandbox)"
+NETWORK="$(entitlement_raw "$ENTITLEMENTS" com.apple.security.network.client)"
 [[ "$SANDBOX" == "true" ]] || fail "未启用 App Sandbox（com.apple.security.app-sandbox）。"
 ok "App Sandbox 已启用"
 [[ "$NETWORK" == "true" ]] || fail "未启用网络客户端权限（com.apple.security.network.client）。"
 ok "网络客户端权限已启用（规则更新）"
-if [[ "$(plist_raw "$ENTITLEMENTS" com.apple.security.get-task-allow)" == "true" ]]; then
-  fail "构建包含 get-task-allow；这是调试构建，不能提交商店。"
+if [[ "$(entitlement_raw "$ENTITLEMENTS" com.apple.security.get-task-allow)" == "true" ]]; then
+  if [[ "$STAGE" == "archive" ]]; then
+    warn "Archive 包含 get-task-allow（Apple Development 开发描述文件）；导出后必须消失，商店构建不允许。"
+  else
+    fail "构建包含 get-task-allow；这是调试构建，不能提交商店。"
+  fi
+else
+  ok "不含 get-task-allow"
 fi
-ok "不含 get-task-allow"
 
 PROFILE="$APP/Contents/embedded.provisionprofile"
 if [[ -f "$PROFILE" ]]; then
@@ -267,7 +287,11 @@ if [[ -f "$PROFILE" ]]; then
     fail "描述文件 application-identifier 与 $BUNDLE_ID 不匹配。"
   fi
   if [[ "$PROFILE_GET_TASK_ALLOW" == "true" ]]; then
-    fail "描述文件允许 get-task-allow；不能提交商店。"
+    if [[ "$STAGE" == "archive" ]]; then
+      warn "Archive 使用开发描述文件（get-task-allow=true）；导出后会换成商店分发描述文件。"
+    else
+      fail "描述文件允许 get-task-allow；不能提交商店。"
+    fi
   fi
   if [[ -n "$PROFILE_EXPIRY" ]]; then
     EXPIRY_EPOCH="$(date -j -u -f '%Y-%m-%dT%H:%M:%SZ' "$PROFILE_EXPIRY" +%s 2>/dev/null || echo 0)"
@@ -284,6 +308,11 @@ else
 fi
 
 echo
-echo "本地校验通过。"
-echo "下一步是商店侧动作，需要 Apple 账号：Xcode Organizer 的 Validate App，或 Transporter 校验/上传。"
+if [[ "$STAGE" == "archive" ]]; then
+  echo "Archive 本地校验通过（开发签名 + 开发描述文件属预期）。"
+  echo "下一步：用 xcodebuild -exportArchive 或 Scripts/archive-mas.sh 导出 pkg，再对 pkg 复验。"
+else
+  echo "本地校验通过。"
+  echo "下一步是商店侧动作，需要 Apple 账号：Xcode Organizer 的 Validate App，或 Transporter 校验/上传。"
+fi
 echo "本脚本不联网、不上传；见 docs/ops/mac-app-store-release.md。"

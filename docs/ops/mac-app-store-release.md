@@ -60,7 +60,10 @@ DEVELOPMENT_TEAM=ABCDE12345 make mas-archive
 5. 再次校验导出的 pkg。
 
 只归档、不导出：`MAS_SKIP_EXPORT=1 DEVELOPMENT_TEAM=... make mas-archive`。
+复用已有 Archive 只做导出与复验：`DEVELOPMENT_TEAM=... Scripts/archive-mas.sh --export-only`。
 旧版 Xcode 导出方法名不同：`MAS_EXPORT_METHOD=app-store DEVELOPMENT_TEAM=... make mas-archive`。
+
+自动签名的签名阶段差异（2026-12-10 实测）：Archive 用 **Apple Development** 证书与开发描述文件签名，`-exportArchive` 时才重签为 **Apple Distribution** 并嵌入商店描述文件。校验脚本按阶段判断：Archive 允许开发签名 + `get-task-allow`（仅警告），导出的 app/pkg 必须无 `get-task-allow` 且为分发签名。
 
 脚本**不会**上传、提交审核或创建 App Store Connect 记录。
 
@@ -83,6 +86,8 @@ Scripts/validate-mas.sh .build/MAS/GudengMac.xcarchive
 校验项：Bundle ID、版本 / 纯数字构建号、最低系统 13.0、`LSUIElement`、类别、出口合规声明、arm64 + x86_64、内置 `Rules/manifest.json`、`PrivacyInfo.xcprivacy`、`codesign --verify --deep --strict`、分发签名身份、App Sandbox、网络客户端权限、无 `get-task-allow`、描述文件团队 / application-identifier / 到期时间、pkg 不是 Developer ID Installer 签名。
 
 本脚本只做本地静态检查：不联网、不访问 App Store Connect，也不能替代 Apple 的 Validate。
+
+2026-12-10 首次本机实测（未上传、未 Validate）：`make mas-archive` 归档成功；Archive 校验通过（Apple Development、通用二进制、Sandbox、网络权限、无 `get-task-allow`）；`--export-only` 导出 `.build/MAS/export/GudengMac.pkg` 并通过分发签名、描述文件与 pkg 签名校验。导出时 Xcode 自动创建了 `Mac Team Store Provisioning Profile: com.easyindie.easyapiclock`，到期 2027-10-22。
 
 ### 3.4 商店侧 Validate（人工，需授权）
 
