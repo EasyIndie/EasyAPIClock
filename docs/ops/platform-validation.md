@@ -116,7 +116,7 @@ Scripts/serve-test-rules.sh --install-only
 ```bash
 make build-mac-adhoc
 GUDENG_RULE_SOURCE=http://127.0.0.1:8765 \
-  .build/DerivedDataAdhoc/Build/Products/Debug/GudengMac.app/Contents/MacOS/GudengMac
+  .build/DerivedDataAdhoc/Build/Products/Debug/谷蹬.app/Contents/MacOS/谷蹬
 ```
 
 然后在设置中点击「检查规则更新」。测试包只用于验证，不要提交或发布。**周末恒为谷，脚本会拒绝生成；请在工作日运行。** 测试结束后清理 active 规则，回退内置版本：
@@ -400,7 +400,7 @@ Developer ID本地签名的谷蹬安装在/Applications/谷蹬.app，旧开发�
 
 ## Mac App Store 签名构建矩阵（2026-12-10 部分完成）
 
-构建：1.0.0 (4)，TestFlight 安装版 `/Applications/GudengMac.app`（Finder 显示「谷蹬」），签名 `TestFlight Beta Distribution`，含 `_MASReceipt`。普通用户点击操作下稳定；表中「已完成」只代表对应场景有记录，其余仍需补测。
+构建：1.0.0 (4)，TestFlight 安装版 `/Applications/GudengMac.app`（build 4 的产物名；2026-12-10 起 `PRODUCT_NAME` 改为「谷蹬」，build 5 安装为 `/Applications/谷蹬.app`），签名 `TestFlight Beta Distribution`，含 `_MASReceipt`。普通用户点击操作下稳定；表中「已完成」只代表对应场景有记录，其余仍需补测。
 
 | 场景 | 结果 | 证据 / 备注 |
 |---|---|---|

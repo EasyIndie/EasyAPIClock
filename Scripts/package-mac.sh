@@ -22,7 +22,7 @@ fi
 PROJECT="GudengClock.xcodeproj"
 SCHEME="GudengMac"
 DERIVED="$ROOT/.build/ReleaseDerivedData"
-APP="$DERIVED/Build/Products/Release/GudengMac.app"
+APP="$DERIVED/Build/Products/Release/谷蹬.app"
 DIST="$ROOT/dist"
 
 if [[ ! -d "$PROJECT" ]]; then
@@ -64,7 +64,8 @@ VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/
 BUILD_NUMBER="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Contents/Info.plist")"
 MIN_OS="$(/usr/libexec/PlistBuddy -c 'Print :LSMinimumSystemVersion' "$APP/Contents/Info.plist")"
 SOURCE_URL="$(/usr/libexec/PlistBuddy -c 'Print :GudengRuleSourceBaseURL' "$APP/Contents/Info.plist" 2>/dev/null || true)"
-BINARY="$APP/Contents/MacOS/GudengMac"
+EXECUTABLE_NAME="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Contents/Info.plist")"
+BINARY="$APP/Contents/MacOS/$EXECUTABLE_NAME"
 
 echo "Bundle：$BUNDLE_ID $VERSION ($BUILD_NUMBER)，最低系统 $MIN_OS"
 if [[ -n "$SOURCE_URL" ]]; then

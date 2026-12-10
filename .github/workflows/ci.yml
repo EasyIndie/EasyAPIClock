@@ -113,7 +113,7 @@ jobs:
             CODE_SIGNING_ALLOWED=NO build
 
       - name: Verify bundled rules
-        run: test -f .build/DerivedData/Build/Products/Debug/GudengMac.app/Contents/Resources/Rules/manifest.json
+        run: test -f .build/DerivedData/Build/Products/Debug/谷蹬.app/Contents/Resources/Rules/manifest.json
 
       - name: Build macOS Release (universal)
         run: |
@@ -125,8 +125,8 @@ jobs:
             ARCHS="arm64 x86_64" \
             ONLY_ACTIVE_ARCH=NO \
             CODE_SIGNING_ALLOWED=NO build
-          python3 Scripts/verify-mac-build.py .build/DerivedData-Release/Build/Products/Release/GudengMac.app
-          test -f .build/DerivedData-Release/Build/Products/Release/GudengMac.app/Contents/Resources/Rules/manifest.json
+          python3 Scripts/verify-mac-build.py .build/DerivedData-Release/Build/Products/Release/谷蹬.app
+          test -f .build/DerivedData-Release/Build/Products/Release/谷蹬.app/Contents/Resources/Rules/manifest.json
 
       - name: Build iOS app
         run: |
