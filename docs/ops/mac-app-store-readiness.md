@@ -1,6 +1,8 @@
 # Mac App Store 上架要求初查
 
-核对：2026-10-26。范围：谷蹬的原生macOS应用；本轮仅调研，没有上传、申请证书、签名公证或修改部署目标。结论是准备清单，不是审核通过保证。
+核对：2026-10-26；2026-12-10 更新。范围：谷蹬的原生macOS应用；初查仅调研，没有上传、申请证书、签名公证或修改部署目标。结论是准备清单，不是审核通过保证。
+
+**2026-12-10 进展：** 仓库侧已补齐 MAS 归档/导出/本地校验脚本（`Scripts/archive-mas.sh`、`Scripts/validate-mas.sh`）、公开隐私政策页与应用内入口、`PrivacyInfo.xcprivacy`、数据流清单与商店元数据草稿。商店侧动作（证书、归档 Validate、上传、TestFlight、送审）仍未执行，需要维护者账号与明确授权。执行手册见 [`mac-app-store-release.md`](mac-app-store-release.md)，数据流见 [`privacy-data-flow.md`](privacy-data-flow.md)，文案与截图清单见 [`mac-app-store-metadata.md`](mac-app-store-metadata.md)。
 
 ## 版本与构建
 
@@ -22,14 +24,14 @@
 | 启动与退出 | SMAppService开关、预览退出清理已实现；实际重新登录待验 | 验证用户主动开启、关闭与退出行为，说明正式通知的系统排程语义 |
 | 更新 | 只下载有限JSON规则包，整包校验，无远程脚本 | 说明这是价格／日历内容更新；客户端程序更新经商店。审核仍可能要求解释其边界 |
 | 通知 | 本地UN通知；预览已有本机记录 | 完成正式切换、拒绝授权、强提醒停止、Focus／静音／睡眠等矩阵；拒绝授权时仍可看状态 |
-| 隐私 | 未发现隐私政策页面及应用内入口；无账号／统计SDK；存在GitHub规则请求 | 提供公开隐私政策与应用内链接，核对第三方网络数据处理后填写App Privacy，不能仅凭无账号就声称零数据 |
-| 商品材料 | 有应用图标与面板截图，尚无商店提交材料包 | 准备说明、支持URL、联系方式、版权、年龄分级、审核备注、出口合规回答及销售地区声明 |
+| 隐私 | 已提供公开政策页 `site/privacy.html` 与应用内「设置 → 通用 → 隐私政策」入口；无账号／统计SDK；唯一业务请求是GitHub规则包 | 按 `privacy-data-flow.md` 复核后填写 App Privacy；不能仅凭无账号就声称零数据 |
+| 商品材料 | 有应用图标与面板截图；描述、关键词、审核备注与问卷草稿已写入 `mac-app-store-metadata.md` | 仍需用商店签名构建制作合规截图，并由维护者确认销售地区与最终文案 |
 
 依据：[审核指南](https://developer.apple.com/app-store/review/guidelines/)2.4.5要求沙盒、用户同意登录启动和商店程序更新；2.5.2约束下载代码／改变功能；4.2关注持续实用性；5.1.1要求商店元数据和应用内隐私政策。上述“规则JSON可作为内容更新解释”“菜单栏产品形态可行”是针对当前实现的判断，不是苹果对本项目的预批准。自定义规则不得承载新功能或可执行逻辑。
 
 ## 隐私申报的两个层次
 
-[App Privacy](https://developer.apple.com/app-store/app-privacy-details/)与[隐私政策URL](https://developer.apple.com/help/app-store-connect/manage-app-information/manage-app-privacy/)仍需准备，即使最终核对结果是不收集用户数据。[隐私清单文档](https://developer.apple.com/documentation/bundleresources/privacy-manifest-files)区分全平台数据收集说明与required-reason API适用平台；后者列iOS/iPadOS/tvOS/visionOS/watchOS，没有列macOS。不能只因Mac使用UserDefaults，就直接断言缺PrivacyInfo.xcprivacy一定导致拒绝。仓库当前没有该文件，后续应按真实数据行为及最终上传验证结果处理；iOS若正式上架则需另核对UserDefaults原因声明。
+[App Privacy](https://developer.apple.com/app-store/app-privacy-details/)与[隐私政策URL](https://developer.apple.com/help/app-store-connect/manage-app-information/manage-app-privacy/)仍需准备，即使最终核对结果是不收集用户数据。[隐私清单文档](https://developer.apple.com/documentation/bundleresources/privacy-manifest-files)区分全平台数据收集说明与required-reason API适用平台；后者列iOS/iPadOS/tvOS/visionOS/watchOS，没有列macOS。不能只因Mac使用UserDefaults，就直接断言缺PrivacyInfo.xcprivacy一定导致拒绝。2026-12-10 已加入 `Apps/Mac/PrivacyInfo.xcprivacy`：无跟踪、无收集，仅声明读取自身 UserDefaults（CA92.1）。macOS 仍不在 required-reason 强制平台列表；iOS 若正式上架需另核对原因声明。
 
 ## 截图
 
@@ -37,8 +39,8 @@
 
 ## 建议优先级
 
-1. 补公开隐私政策／支持页面、应用内政策入口及真实数据流清单。
-2. 建商店Archive／签名／Validate流程，与站外公证打包区分。
+1. ~~补公开隐私政策／支持页面、应用内政策入口及真实数据流清单。~~ 2026-12-10 已完成（政策页、应用内入口、`privacy-data-flow.md`）。
+2. ~~建商店Archive／签名／Validate流程，与站外公证打包区分。~~ 2026-12-10 已完成仓库侧脚本与手册；商店侧 Validate 仍未执行。
 3. 完成通知和登录项真实验证，准备可复现审核步骤及规则更新说明。
 4. macOS13兼容迁移可并行，但正式宣称支持前必须完成旧系统与双架构验证。
 5. 最后完成截图与商店元数据，在明确授权后才上传或送审。

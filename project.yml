@@ -35,6 +35,8 @@ targets:
     platform: macOS
     sources:
       - path: Apps/Mac/Sources
+      - path: Apps/Mac/PrivacyInfo.xcprivacy
+        buildPhase: resources
       - path: Rules
         type: folder
         buildPhase: resources
@@ -60,9 +62,12 @@ targets:
         LSApplicationCategoryType: public.app-category.utilities
         NSHumanReadableCopyright: "Copyright © 2026 Gudeng contributors"
         NSPrincipalClass: NSApplication
+        # Only system TLS is used; no custom or proprietary cryptography.
+        ITSAppUsesNonExemptEncryption: false
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
         GudengRuleSourceBaseURL: "https://raw.githubusercontent.com/EasyIndie/EasyAPIClock/rules"
+        GudengPrivacyPolicyURL: "https://easyindie.github.io/EasyAPIClock/privacy.html"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.easyindie.easyapiclock

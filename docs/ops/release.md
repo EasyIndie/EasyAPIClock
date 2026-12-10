@@ -216,12 +216,14 @@ gh run download <run-id> -n easyrelease-EasyAPIClock -D /tmp/preview
 
 ## App Store 备注
 
-若考虑 Mac App Store：
+Mac App Store 是独立渠道，**不复用**本手册的 Developer ID / 公证产物：
 
-- 沙盒与网络客户端已启用；不请求私有 API。
-- 规则数据更新需要符合审核对“下载内容”的要求；不得下载可执行代码。
-- 通知权限说明、隐私政策、支持链接必须准备好。
-- 上架不是当前承诺；需单独评估与授权。
+- 归档、导出与本地校验：`DEVELOPMENT_TEAM=... make mas-archive`、`make mas-validate MAS_ARTIFACT=...`。脚本只做本地操作，不上传。
+- 完整流程、沙盒验收矩阵、商店侧人工步骤：`docs/ops/mac-app-store-release.md`。
+- 公开隐私政策（`site/privacy.html`）与应用内「设置 → 通用 → 隐私政策」入口；数据流与 App Privacy 答案见 `docs/ops/privacy-data-flow.md`。
+- 商店文案、截图规格与审核备注见 `docs/ops/mac-app-store-metadata.md`。
+- 沙盒与网络客户端已启用；不请求私有 API；规则更新只下载声明式 JSON，不下载可执行代码。
+- 商店侧 Validate、上传、TestFlight 与送审都需要维护者授权；本仓库没有自动上传或自动送审工作流。
 
 ## 未授权事项
 

@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+### 新增
+
+- Mac App Store 发布准备：新增 `Scripts/archive-mas.sh`（App Store 分发签名归档 + 导出 pkg）与 `Scripts/validate-mas.sh`（本地校验 Bundle ID、版本、架构、最低系统、Sandbox、签名身份、描述文件与 pkg 签名），以及 `make mas-archive` / `make mas-validate`。脚本不联网上传、不提交审核；商店侧 Validate 与上传仍需维护者授权。
+- 公开隐私政策页 `site/privacy.html`，并在应用「设置 → 通用」增加隐私政策入口（Info.plist `GudengPrivacyPolicyURL`，只接受 HTTPS）。
+- 新增 `Apps/Mac/PrivacyInfo.xcprivacy`：声明无跟踪、无数据收集，仅读取自身 UserDefaults；`ITSAppUsesNonExemptEncryption=false`。
+- 新增 Mac App Store 运维文档：`docs/ops/mac-app-store-release.md`、`docs/ops/privacy-data-flow.md`、`docs/ops/mac-app-store-metadata.md`。
+
 ### 规则
 
 - 新增 2027 年法定节假日安排（国办发明电〔2026〕10号），日历文件统一为 `Rules/calendar-cn.json`，覆盖 2026-01-01 至 2027-12-31；规则包版本 `2026.11.30`。已安装用户在检查规则更新后自动获取，无需重装应用。
