@@ -15,6 +15,7 @@
 
 - 2026-12-10 完成首个 Mac App Store 构建流程：本机归档、导出 pkg、维护者 Organizer Validate 与 Distribute App 上传（1.0.0 build 4，Bundle ID `com.easyindie.easyapiclock`）。TestFlight 构建已验证商店签名、规则缓存与更新成功、预览及立即停止、登录项注册注销、退出重启持久化；未提交审核，真实切换/Focus/睡眠/旧系统矩阵与商店截图待完成。
 - 记录 macOS 27.2 上 AX 遍历触发的 SwiftUI 可访问性递归崩溃（`platform-validation.md`），作为 1.1.0 可访问性审计的待复核风险，不宣称可访问性通过。
+- 商店构建完成 14:00 真实切换（强提醒）验证：14:00:00 首次投递，随后 10 次 30 秒重复至 14:05:00 停止；锁屏投递 `shouldPresent=true`、`hasSound=true`。设计文档同步改为「首次提醒 + 最多 10 次重复」。
 
 ### 修复
 
