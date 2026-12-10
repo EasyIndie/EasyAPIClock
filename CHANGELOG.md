@@ -27,6 +27,8 @@
 
 ### 修复
 
+- 产品页导航移除重复的「隐私」锚点，只保留「隐私政策」页面入口；首页隐私段落与页脚链接不变。
+
 - `validate-mas.sh` 按阶段校验签名：自动签名的 Archive 使用 Apple Development 与开发描述文件属正常，导出的 app/pkg 才强制 Apple Distribution 且无 `get-task-allow`；修正 entitlement 名称含点号时被 `plutil` keypath 误解析、可能静默读到空值的问题。
 - `archive-mas.sh` 增加 `--export-only`，可复用已有 Archive 只做导出与复验。
 
