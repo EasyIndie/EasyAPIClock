@@ -78,7 +78,7 @@ DeepSeek,API,价格,峰谷,时段,提醒,菜单栏,倒计时,Token,开发者工�
 
 截图目录：`docs/design/`（已有真实面板截图可作参考），商店专用文件另存，不覆盖设计验收证据。
 
-2026-12-10 候选素材（维护者已接受，未上传）：`dist/store-screenshots/`，2 张 2880×1800（16:10，无 alpha），由 TestFlight 构建 1.0.0 (4) 的真实窗口截图与品牌背景合成；窗口材质背景取自当时桌面壁纸。该目录在 `.gitignore` 的 `dist/` 下，不随仓库分发。
+2026-12-10 候选素材（维护者已接受，未上传）：`dist/store-screenshots/`，2 张 2880×1800（16:10，无 alpha），由 TestFlight 构建 1.0.0 (4) 的真实窗口截图与品牌背景合成（面板 UI 未变；安装名不影响截图内容）；窗口材质背景取自当时桌面壁纸。该目录在 `.gitignore` 的 `dist/` 下，不随仓库分发。
 
 ## 5. 审核备注（提交时粘贴）
 
@@ -114,7 +114,7 @@ DeepSeek,API,价格,峰谷,时段,提醒,菜单栏,倒计时,Token,开发者工�
 - [x] App Privacy：维护者按 `docs/ops/privacy-data-flow.md` 在网页填写（不收集数据、不跟踪、无第三方 SDK）。
 - [x] 截图：`01-panel-2880x1800.png`、`02-settings-2880x1800.png` 已通过官方 API 上传，`assetDeliveryState=COMPLETE`。
 - [x] 元数据：副标题、描述、关键词、推广文本、支持/营销/隐私政策 URL、类别 UTILITIES、版权、4+、出口合规（`usesNonExemptEncryption=false`）已通过 API 写入。
-- [x] 构建：已关联 `1.0.0 (4)`（build `29afd414-8db3-46e5-bed7-8b2ec7dfb30c`）。
+- [x] 构建：已关联 `1.0.0 (5)`（build `4cab2527-5ae2-4f80-9b6d-e19230cbc982`）；build 4 因安装名问题撤回。
 - [x] 定价与地区：基准地区 CHN、¥1；销售范围 175 个地区，2026-12-10 通过官方 API 移除欧盟/EEA 29 个地区后为 146 个（不在欧盟销售，DSA 保持非交易商）。
 - [x] 发布方式：审核通过后手动发布（`AFTER_APPROVAL`）。
 - [x] 提交审核：2026-12-10 16:36（北京时间）提交，状态 `WAITING_FOR_REVIEW`；review submission `93d52f14-8af7-490b-a8aa-55593b3a0bc5`。
