@@ -16,8 +16,8 @@
 | 支持 URL | `https://github.com/EasyIndie/EasyAPIClock/issues` | 必须可公开访问 |
 | 营销 URL（可选） | `https://easyindie.github.io/EasyAPIClock/` | 产品页 |
 | 隐私政策 URL | `https://easyindie.github.io/EasyAPIClock/privacy.html` | 应用内同地址 |
-| 定价 | 免费 | 不做订阅、广告或内购 |
-| 销售地区 | 由维护者确认 | 规则与文案为简体中文 |
+| 定价 | ¥1（基准地区中国，其他地区自动换算） | 无订阅、广告或内购；付费协议需生效 |
+| 销售地区 | 146 个地区：全部国家/地区中排除欧盟/EEA（29 个） | 避免 DSA 交易商公开信息；中国区仍需 ICP 备案号 |
 
 ## 2. 描述（可直接粘贴，按实际上架功能复核）
 
@@ -115,10 +115,11 @@ DeepSeek,API,价格,峰谷,时段,提醒,菜单栏,倒计时,Token,开发者工�
 - [x] 截图：`01-panel-2880x1800.png`、`02-settings-2880x1800.png` 已通过官方 API 上传，`assetDeliveryState=COMPLETE`。
 - [x] 元数据：副标题、描述、关键词、推广文本、支持/营销/隐私政策 URL、类别 UTILITIES、版权、4+、出口合规（`usesNonExemptEncryption=false`）已通过 API 写入。
 - [x] 构建：已关联 `1.0.0 (4)`（build `29afd414-8db3-46e5-bed7-8b2ec7dfb30c`）。
-- [x] 定价与地区：基准地区 CHN、¥1；销售范围 175 个地区（维护者设置）。
+- [x] 定价与地区：基准地区 CHN、¥1；销售范围 175 个地区，2026-12-10 通过官方 API 移除欧盟/EEA 29 个地区后为 146 个（不在欧盟销售，DSA 保持非交易商）。
 - [x] 发布方式：审核通过后手动发布（`AFTER_APPROVAL`）。
 - [x] 提交审核：2026-12-10 16:36（北京时间）提交，状态 `WAITING_FOR_REVIEW`；review submission `93d52f14-8af7-490b-a8aa-55593b3a0bc5`。
 - [x] 合规问卷：维护者在网页完成 `SECURITYASF395E` 与 `AIGENERATEFD1DE`，否则提交会被 409 阻止。
+- [ ] 中国大陆 ICP 备案号：审核期间并行办理；取得后在「App 合规 → 中国大陆 ICP 备案号」填入，不需要重新提审。
 
 若后续修改应用代码，需递增 `CURRENT_PROJECT_VERSION`（至少 5）并重新上传、Validate 与 TestFlight 验收。
 
