@@ -27,7 +27,7 @@ h1{margin:0;font-size:clamp(46px,5.2vw,70px);line-height:1.12;letter-spacing:-.0
 .footer-links{display:flex;align-items:center;gap:22px;white-space:nowrap}
 .footer-links a{color:#c1c4cf}.footer-links a:hover{color:var(--mint)}
 .footer-links .legal-link{color:var(--mint)}
-.footer-note{margin:14px 0 0;max-width:760px;color:#7f8594;font-size:11px;line-height:1.7}
+.footer-note{margin:14px auto 0;max-width:760px;color:#7f8594;font-size:11px;line-height:1.7;text-align:center}
 .footer-note span{display:inline}
 .download{padding-block:100px;display:flex;align-items:center;justify-content:space-between}.download .eyebrow{color:var(--mint)}.download h2{font-size:40px}.download p:last-child{color:var(--muted);font-size:13px}.download-actions{align-items:flex-start;flex-direction:column;gap:17px}
 @media(max-width:850px){.hero{grid-template-columns:1fr;gap:46px;padding-top:65px}.hero-copy{max-width:620px}.hero-visual{max-width:580px;margin-inline:auto}.feature-grid{grid-template-columns:1fr}.feature-card{min-height:250px}.split-section{grid-template-columns:1fr;gap:35px}.split-copy{max-width:600px}.privacy-inner{grid-template-columns:48px 1fr}.privacy-inner .button{grid-column:2;justify-self:start}.download{gap:30px}}
