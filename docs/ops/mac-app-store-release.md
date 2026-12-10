@@ -20,6 +20,7 @@
 | 规则更新内容 | 声明式数据 | 有限 JSON + manifest + SHA-256；无脚本、无远程代码 |
 | 商店构建流程 | 本机已跑通 | 2026-12-10 `make mas-archive` 归档 + 导出 pkg；`make mas-validate` 通过 |
 | 商店实际归档 / Validate | 已完成（维护者） | 2026-12-10 维护者在本机 Xcode Organizer 对 1.0.0 (4) 完成 Validate App 并 Distribute App 上传到 App Store Connect；未附 Apple 原始输出，警告需后续补记 |
+| 送审 | 已提交 | 2026-12-10 16:36（北京时间）提交 1.0.0 (4)，状态 `WAITING_FOR_REVIEW`；截图、元数据、价格（基准 CHN ¥1）与 175 个地区通过官方 API/网页完成；发布方式为审核通过后手动发布 |
 | 隐私政策 | 本轮新增 | `site/privacy.html`（公开页面）+ 应用内「通用 → 隐私政策」入口 |
 | PrivacyInfo.xcprivacy | 本轮新增 | 无跟踪、无数据收集声明；macOS 当前不强制 required-reason 清单 |
 | App Privacy 问卷 | 草稿 | 见 `docs/ops/privacy-data-flow.md`，需按真实数据流复核后填写 |

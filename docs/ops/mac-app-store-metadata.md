@@ -103,13 +103,14 @@ DeepSeek,API,价格,峰谷,时段,提醒,菜单栏,倒计时,Token,开发者工�
 
 维护者已授权完成 App Privacy、截图上传、元数据复核与送审。仍需在 App Store Connect 中执行：
 
-- [ ] App Privacy：按 `docs/ops/privacy-data-flow.md` 选择「不收集数据 / 不跟踪」，不添加第三方 SDK。
-- [ ] 截图：上传 `dist/store-screenshots/01-panel-2880x1800.png` 与 `02-settings-2880x1800.png`（2880×1800，16:10，无 alpha）。
-- [ ] 元数据：粘贴第 2/3/5 节的描述、关键词与审核备注；确认支持 URL、隐私政策 URL、类别、版权、年龄分级与出口合规。
-- [ ] 构建：选择 TestFlight 中的 1.0.0 (4)。
-- [ ] 定价与销售地区：免费；地区由维护者最终确认。
-- [ ] 发布方式：审核通过后手动发布（默认）。
-- [ ] 提交审核：确认以上全部完成后由维护者提交。
+- [x] App Privacy：维护者按 `docs/ops/privacy-data-flow.md` 在网页填写（不收集数据、不跟踪、无第三方 SDK）。
+- [x] 截图：`01-panel-2880x1800.png`、`02-settings-2880x1800.png` 已通过官方 API 上传，`assetDeliveryState=COMPLETE`。
+- [x] 元数据：副标题、描述、关键词、支持/营销/隐私政策 URL、类别 UTILITIES、版权、4+、出口合规（`usesNonExemptEncryption=false`）已通过 API 写入。
+- [x] 构建：已关联 `1.0.0 (4)`（build `29afd414-8db3-46e5-bed7-8b2ec7dfb30c`）。
+- [x] 定价与地区：基准地区 CHN、¥1；销售范围 175 个地区（维护者设置）。
+- [x] 发布方式：审核通过后手动发布（`AFTER_APPROVAL`）。
+- [x] 提交审核：2026-12-10 16:36（北京时间）提交，状态 `WAITING_FOR_REVIEW`；review submission `93d52f14-8af7-490b-a8aa-55593b3a0bc5`。
+- [x] 合规问卷：维护者在网页完成 `SECURITYASF395E` 与 `AIGENERATEFD1DE`，否则提交会被 409 阻止。
 
 若后续修改应用代码，需递增 `CURRENT_PROJECT_VERSION`（至少 5）并重新上传、Validate 与 TestFlight 验收。
 
