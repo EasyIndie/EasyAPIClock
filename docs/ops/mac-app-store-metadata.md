@@ -42,6 +42,14 @@
 • 需要 macOS 13 或更新版本；提供 Apple silicon 与 Intel 通用版本
 ```
 
+## 2.1 推广文本（可选，170 字符内，可随时更新）
+
+```text
+峰期还是谷期，菜单栏一眼就知道。谷蹬显示下次真实切换倒计时，并按你的偏好提醒；价格与节假日规则可更新，失败保留旧版。无需账号与 API Key，按北京时间计算。
+```
+
+2026-12-10 已通过官方 API 写入 `promotionalText`（80 字符）；可在不重新提审的情况下更新。
+
 ## 3. 关键词（100 字符内）
 
 ```text
@@ -105,7 +113,7 @@ DeepSeek,API,价格,峰谷,时段,提醒,菜单栏,倒计时,Token,开发者工�
 
 - [x] App Privacy：维护者按 `docs/ops/privacy-data-flow.md` 在网页填写（不收集数据、不跟踪、无第三方 SDK）。
 - [x] 截图：`01-panel-2880x1800.png`、`02-settings-2880x1800.png` 已通过官方 API 上传，`assetDeliveryState=COMPLETE`。
-- [x] 元数据：副标题、描述、关键词、支持/营销/隐私政策 URL、类别 UTILITIES、版权、4+、出口合规（`usesNonExemptEncryption=false`）已通过 API 写入。
+- [x] 元数据：副标题、描述、关键词、推广文本、支持/营销/隐私政策 URL、类别 UTILITIES、版权、4+、出口合规（`usesNonExemptEncryption=false`）已通过 API 写入。
 - [x] 构建：已关联 `1.0.0 (4)`（build `29afd414-8db3-46e5-bed7-8b2ec7dfb30c`）。
 - [x] 定价与地区：基准地区 CHN、¥1；销售范围 175 个地区（维护者设置）。
 - [x] 发布方式：审核通过后手动发布（`AFTER_APPROVAL`）。
