@@ -111,7 +111,7 @@ python3 -m http.server 8000 --directory /tmp/lw-rules-test
 
 # 4. 用环境变量启动应用（覆盖 Info.plist）
 GUDENG_RULE_SOURCE=http://localhost:8000 \
-  .build/DerivedData/Build/Products/Debug/GudengMac.app/Contents/MacOS/GudengMac
+  .build/DerivedData/Build/Products/Debug/谷蹬.app/Contents/MacOS/谷蹬
 ```
 
 在应用中打开「设置 → 检查规则更新」，验证：

@@ -26,7 +26,7 @@ jobs:
       bundle_id: com.easyindie.easyapiclock
       version: "1.0.0"
       build_number: "4"
-      artifact: .build/DerivedData-Release/Build/Products/Release/GudengMac.app
+      artifact: .build/DerivedData-Release/Build/Products/Release/谷蹬.app
       build_command: >-
         Scripts/install-xcodegen.sh
         && grep -q 'MARKETING_VERSION: "1.0.0"' project.yml

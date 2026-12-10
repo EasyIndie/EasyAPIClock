@@ -20,7 +20,7 @@
 | 规则更新内容 | 声明式数据 | 有限 JSON + manifest + SHA-256；无脚本、无远程代码 |
 | 商店构建流程 | 本机已跑通 | 2026-12-10 `make mas-archive` 归档 + 导出 pkg；`make mas-validate` 通过 |
 | 商店实际归档 / Validate | 已完成（维护者） | 2026-12-10 维护者在本机 Xcode Organizer 对 1.0.0 (4) 完成 Validate App 并 Distribute App 上传到 App Store Connect；未附 Apple 原始输出，警告需后续补记 |
-| 送审 | 已提交 | 2026-12-10 16:36（北京时间）提交 1.0.0 (4)，状态 `WAITING_FOR_REVIEW`；截图、元数据、价格（基准 CHN ¥1）与地区通过官方 API/网页完成。2026-12-10 移除欧盟/EEA 29 个地区后销售范围 146 个，DSA 保持非交易商；中国大陆 ICP 备案号待取得后填入 |
+| 送审 | 已提交 | 2026-12-10 16:36 提交 1.0.0 (4)；因安装名显示 `GudengMac`，21:39 撤回 build 4 并重新提交 build 5（`3308dcb8-d986-40cc-b24d-60fa6b6b118b`），状态 `WAITING_FOR_REVIEW`。截图、元数据、价格（基准 CHN ¥1）与地区通过官方 API/网页完成；销售范围 146 个（排除欧盟/EEA），DSA 非交易商；中国大陆 ICP 备案号待取得后填入 |
 | 隐私政策 | 本轮新增 | `site/privacy.html`（公开页面）+ 应用内「通用 → 隐私政策」入口 |
 | PrivacyInfo.xcprivacy | 本轮新增 | 无跟踪、无数据收集声明；macOS 当前不强制 required-reason 清单 |
 | App Privacy 问卷 | 草稿 | 见 `docs/ops/privacy-data-flow.md`，需按真实数据流复核后填写 |
@@ -55,9 +55,9 @@ DEVELOPMENT_TEAM=ABCDE12345 make mas-archive
 `Scripts/archive-mas.sh` 会：
 
 1. 校验项目、Xcode 与 Apple Distribution 证书存在（缺证书直接失败，不降级为 ad-hoc）。
-2. 以 Release、`generic/platform=macOS`、`arm64 + x86_64`、自动签名归档到 `.build/MAS/GudengMac.xcarchive`。
+2. 以 Release、`generic/platform=macOS`、`arm64 + x86_64`、自动签名归档到 `.build/MAS/谷蹬.xcarchive`。
 3. 调用 `Scripts/validate-mas.sh` 做本地校验（见 3.3）。
-4. 生成 `ExportOptions-app-store.plist`（`method=app-store-connect`、自动签名、团队 ID），导出到 `.build/MAS/export/GudengMac.pkg`。
+4. 生成 `ExportOptions-app-store.plist`（`method=app-store-connect`、自动签名、团队 ID），导出到 `.build/MAS/export/谷蹬.pkg`。
 5. 再次校验导出的 pkg。
 
 只归档、不导出：`MAS_SKIP_EXPORT=1 DEVELOPMENT_TEAM=... make mas-archive`。
@@ -80,15 +80,15 @@ DEVELOPMENT_TEAM=ABCDE12345 make mas-archive
 ### 3.3 本地校验
 
 ```bash
-make mas-validate MAS_ARTIFACT=.build/MAS/export/GudengMac.pkg
-Scripts/validate-mas.sh .build/MAS/GudengMac.xcarchive
+make mas-validate MAS_ARTIFACT=.build/MAS/export/谷蹬.pkg
+Scripts/validate-mas.sh .build/MAS/谷蹬.xcarchive
 ```
 
 校验项：Bundle ID、版本 / 纯数字构建号、最低系统 13.0、`LSUIElement`、类别、出口合规声明、arm64 + x86_64、内置 `Rules/manifest.json`、`PrivacyInfo.xcprivacy`、`codesign --verify --deep --strict`、分发签名身份、App Sandbox、网络客户端权限、无 `get-task-allow`、描述文件团队 / application-identifier / 到期时间、pkg 不是 Developer ID Installer 签名。
 
 本脚本只做本地静态检查：不联网、不访问 App Store Connect，也不能替代 Apple 的 Validate。TestFlight 安装的构建由 Apple 重签为 `TestFlight Beta Distribution`，脚本与正式商店构建一样接受该身份；正式 App Store 构建为 `Apple Distribution`。
 
-2026-12-10 首次本机实测（未上传、未 Validate）：`make mas-archive` 归档成功；Archive 校验通过（Apple Development、通用二进制、Sandbox、网络权限、无 `get-task-allow`）；`--export-only` 导出 `.build/MAS/export/GudengMac.pkg` 并通过分发签名、描述文件与 pkg 签名校验。导出时 Xcode 自动创建了 `Mac Team Store Provisioning Profile: com.easyindie.easyapiclock`，到期 2027-10-22。
+2026-12-10 首次本机实测（未上传、未 Validate）：`make mas-archive` 归档成功；Archive 校验通过（Apple Development、通用二进制、Sandbox、网络权限、无 `get-task-allow`）；`--export-only` 导出 `.build/MAS/export/谷蹬.pkg` 并通过分发签名、描述文件与 pkg 签名校验。导出时 Xcode 自动创建了 `Mac Team Store Provisioning Profile: com.easyindie.easyapiclock`，到期 2027-10-22。
 
 ### 3.4 商店侧 Validate（人工，需授权）
 
@@ -138,9 +138,11 @@ Scripts/validate-mas.sh .build/MAS/GudengMac.xcarchive
 
 | 项目 | 值 |
 |---|---|
-| 版本 / 构建号 | 1.0.0 (4) |
-| Archive | `.build/MAS/GudengMac.xcarchive`（Apple Development，Team 2N62934Y28，universal） |
-| 导出包 | `.build/MAS/export/GudengMac.pkg`，SHA-256 `1f62d099d71b220573afc20d762b3558eaa58314d64ce3eaa44f54c5a3e3a7bc` |
+| 版本 / 构建号 | 1.0.0 (4) → 1.0.0 (5) |
+| 改名说明 | build 4 的 `PRODUCT_NAME=GudengMac`，安装为 `GudengMac.app`；build 5 改为 `谷蹬.app`，并撤回 build 4 重新提交 |
+| Archive | `.build/MAS/谷蹬.xcarchive`（Apple Development，Team 2N62934Y28，universal） |
+| 导出包 | build 4：`.build/MAS/export/GudengMac.pkg`，SHA-256 `1f62d099…`（已撤回）；build 5：`.build/MAS/export/谷蹬.pkg`，SHA-256 `0f25a74804546bbbd6323c741d889bd732b3b98d550789941b71924a1549c51c` |
+| 提交 | build 5 submission `3308dcb8-d986-40cc-b24d-60fa6b6b118b`，`WAITING_FOR_REVIEW` |
 | 签名 | `3rd Party Mac Developer Installer: Zhizhou Wang (2N62934Y28)`；app 为 Apple Distribution |
 | 描述文件 | `Mac Team Store Provisioning Profile: com.easyindie.easyapiclock`（2027-10-22 到期） |
 | 商店侧 | Organizer Validate + Distribute App 上传完成；处理结果与警告待补记 |

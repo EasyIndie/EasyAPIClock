@@ -86,7 +86,7 @@ build-mac-universal: generate
 	$(XCODEBUILD) -scheme GudengMac -configuration Release \
 		-destination 'generic/platform=macOS' -derivedDataPath .build/DerivedData-Release \
 		ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO CODE_SIGNING_ALLOWED=NO build
-	python3 Scripts/verify-mac-build.py .build/DerivedData-Release/Build/Products/Release/GudengMac.app
+	python3 Scripts/verify-mac-build.py .build/DerivedData-Release/Build/Products/Release/谷蹬.app
 
 build-ios: generate
 	$(XCODEBUILD) -scheme GudengiOS -configuration Debug -sdk iphonesimulator \
@@ -94,7 +94,7 @@ build-ios: generate
 		-derivedDataPath $(DERIVED_IOS) CODE_SIGNING_ALLOWED=NO build
 
 run-mac: build-mac-adhoc
-	bash Scripts/run-mac.sh "$(DERIVED_ADHOC)/Build/Products/Debug/GudengMac.app"
+	bash Scripts/run-mac.sh "$(DERIVED_ADHOC)/Build/Products/Debug/谷蹬.app"
 
 package-mac: generate
 	@Scripts/package-mac.sh

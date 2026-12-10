@@ -26,7 +26,7 @@ usage() {
 用法：Scripts/validate-mas.sh <产物路径>
 
 支持：
-  .app       Archive 或导出目录中的 GudengMac.app
+  .app       Archive 或导出目录中的 谷蹬.app
   .xcarchive Xcode Archive（读取 Products/Applications 与归档元数据）
   .pkg       App Store Connect 导出包（展开后校验其中的 app）
 

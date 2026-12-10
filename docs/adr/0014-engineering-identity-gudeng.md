@@ -47,3 +47,7 @@ MVP 尚未对外发布，当前构建就是第一版。因此不实现旧键回�
 
 - `make check` 通过；`GudengMac.app` 以 `com.easyindie.easyapiclock`、最低 macOS 13 构建并启动。
 - 改名后首次启动使用默认偏好与内置规则，菜单栏状态正常。
+
+## 2026-12-10 补充：用户可见产物名
+
+工程 target、scheme 与内部文件仍为 `GudengMac`，但 macOS 的 `PRODUCT_NAME` / `CFBundleName` 改为「谷蹬」，因此 build 5 起的 `.app` 与可执行文件名为「谷蹬」。`.app` 文件名是 Finder 与安装目录实际显示的名称，`CFBundleDisplayName` 不能替代它。脚本改为从 Info.plist 读取 `CFBundleExecutable`，不再硬编码可执行文件名。

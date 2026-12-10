@@ -65,8 +65,8 @@ fi
 mkdir -p "$OUT_DIR"
 
 if [[ "$EXPORT_ONLY" == "1" ]]; then
-  [[ -d "$OUT_DIR/GudengMac.xcarchive" ]] || fail "没有可复用的 Archive：$OUT_DIR/GudengMac.xcarchive"
-  echo "复用已有 Archive：$OUT_DIR/GudengMac.xcarchive"
+  [[ -d "$OUT_DIR/谷蹬.xcarchive" ]] || fail "没有可复用的 Archive：$OUT_DIR/谷蹬.xcarchive"
+  echo "复用已有 Archive：$OUT_DIR/谷蹬.xcarchive"
 fi
 
 echo "检查分发证书…"
@@ -82,7 +82,7 @@ else
   note "找到 Apple Distribution 证书"
 fi
 
-ARCHIVE="$OUT_DIR/GudengMac.xcarchive"
+ARCHIVE="$OUT_DIR/谷蹬.xcarchive"
 
 if [[ "$EXPORT_ONLY" == "1" ]]; then
   echo

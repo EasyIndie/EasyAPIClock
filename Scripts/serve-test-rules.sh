@@ -190,12 +190,13 @@ swift run --package-path Packages/Gudeng gudeng-rules manifest "$DIR"
 echo "校验测试规则包…"
 swift run --package-path Packages/Gudeng gudeng-rules validate "$DIR"
 
-APP="${GUDENG_APP:-$ROOT/.build/DerivedDataAdhoc/Build/Products/Debug/GudengMac.app}"
+APP="${GUDENG_APP:-$ROOT/.build/DerivedDataAdhoc/Build/Products/Debug/谷蹬.app}"
 echo
 echo "规则包：$DIR"
 echo "先退出正在运行的谷蹬，然后构建并带环境变量启动："
 echo "  make build-mac-adhoc"
-echo "  GUDENG_RULE_SOURCE=http://127.0.0.1:$PORT \"$APP/Contents/MacOS/GudengMac\""
+EXECUTABLE_NAME="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Contents/Info.plist" 2>/dev/null || echo GudengMac)"
+echo "  GUDENG_RULE_SOURCE=http://127.0.0.1:$PORT \"$APP/Contents/MacOS/$EXECUTABLE_NAME\""
 echo "在设置中点击「检查更新」，安装测试包后等待窗口切换。"
 echo
 echo "测试结束后清理本地规则，回退内置规则："

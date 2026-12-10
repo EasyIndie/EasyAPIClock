@@ -87,7 +87,7 @@ make package-mac-notarized
 - 确认签名身份：
   ```bash
   security find-identity -v -p codesigning
-  codesign -dv --verbose=4 dist/.../GudengMac.app
+  codesign -dv --verbose=4 dist/.../谷蹬.app
   ```
 - 签名后、公证前 `spctl -a -vv` 仍可能拒绝，这是预期；公证并 staple 后再检查。
 
@@ -111,9 +111,9 @@ xcodebuild -exportArchive \
 `ExportOptions.plist` 使用 `method = developer-id`，并指定团队。检查：
 
 ```bash
-codesign -dv --verbose=4 .build/export/GudengMac.app
-codesign --verify --deep --strict --verbose=2 .build/export/GudengMac.app
-spctl -a -vv .build/export/GudengMac.app
+codesign -dv --verbose=4 .build/export/谷蹬.app
+codesign --verify --deep --strict --verbose=2 .build/export/谷蹬.app
+spctl -a -vv .build/export/谷蹬.app
 ```
 
 ## 6. 公证
@@ -137,11 +137,11 @@ make package-mac-notarized
 手动流程如下：
 
 ```bash
-ditto -c -k --keepParent .build/export/GudengMac.app .build/GudengMac.zip
-xcrun notarytool submit .build/GudengMac.zip \
+ditto -c -k --keepParent .build/export/谷蹬.app .build/谷蹬.zip
+xcrun notarytool submit .build/谷蹬.zip \
   --keychain-profile "gudeng-notary" --wait
-xcrun stapler staple .build/export/GudengMac.app
-spctl -a -vv .build/export/GudengMac.app
+xcrun stapler staple .build/export/谷蹬.app
+spctl -a -vv .build/export/谷蹬.app
 ```
 
 凭据放在钥匙串，不写入仓库或 CI 日志。公证通过后重新打包 DMG/zip。
@@ -151,7 +151,7 @@ spctl -a -vv .build/export/GudengMac.app
 `make package-mac` 已生成 zip、dmg 与 `SHA256SUMS`。手动方式：
 
 ```bash
-hdiutil create -volname "谷蹬" -srcfolder .build/export/GudengMac.app \
+hdiutil create -volname "谷蹬" -srcfolder .build/export/谷蹬.app \
   -ov -format UDZO .build/Gudeng-0.1.0.dmg
 shasum -a 256 .build/Gudeng-0.1.0.dmg
 ```
@@ -172,7 +172,7 @@ gh workflow run notarize-preview.yml --ref main -f ref=main
 gh run download <run-id> -n easyrelease-EasyAPIClock -D /tmp/preview
 ```
 
-产物是 `GudengMac.app` 与 `apple-manifest.json`，仅作为 Actions artifact，不创建 tag 或公开 Release。它复用同一组织共享凭据与 EasyRelease 固定提交；验收通过后再执行下面的公开 Release 流程。预览不会写入 Release，也不能替代 `spctl`/`stapler validate` 本地复核。
+产物是 `谷蹬.app` 与 `apple-manifest.json`，仅作为 Actions artifact，不创建 tag 或公开 Release。它复用同一组织共享凭据与 EasyRelease 固定提交；验收通过后再执行下面的公开 Release 流程。预览不会写入 Release，也不能替代 `spctl`/`stapler validate` 本地复核。
 
 ## 9. GitHub Release
 

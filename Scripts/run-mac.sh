@@ -2,7 +2,8 @@
 set -euo pipefail
 app_path="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 # Match the exact build path, never terminate another installed copy by name.
-python3 - "$app_path/Contents/MacOS/GudengMac" <<'PY'
+executable_name="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app_path/Contents/Info.plist")"
+python3 - "$app_path/Contents/MacOS/$executable_name" <<'PY'
 import os
 import signal
 import subprocess
