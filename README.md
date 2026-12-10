@@ -19,7 +19,7 @@
 ![iOS 17+](https://img.shields.io/badge/iOS-17%2B-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-> 仓库：<https://github.com/EasyIndie/EasyAPIClock>。产品页：[EasyAPIClock GitHub Pages](https://easyindie.github.io/EasyAPIClock/)。发布步骤见 [`docs/ops/release.md`](docs/ops/release.md)。
+> 仓库：<https://github.com/EasyIndie/EasyAPIClock>。产品页：[EasyAPIClock GitHub Pages](https://easyindie.github.io/EasyAPIClock/) · [隐私政策](https://easyindie.github.io/EasyAPIClock/privacy.html)。发布步骤见 [`docs/ops/release.md`](docs/ops/release.md)；Mac App Store 准备见 [`docs/ops/mac-app-store-release.md`](docs/ops/mac-app-store-release.md)。
 
 ## 截图
 
