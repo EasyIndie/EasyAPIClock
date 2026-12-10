@@ -67,7 +67,7 @@
 - [ ] **通知点击行为**：评估点击通知打开面板/设置的原生方案；无法实现时在文档中明确。
 - [ ] **进程退出语义**：验证退出应用后已排定通知的可达性，并把结论写入产品文档与设置说明。
 - [ ] **App Store 上架准备**：仓库侧已完成 MAS 归档/校验脚本（`make mas-archive` / `make mas-validate`）、公开隐私政策与应用内入口、`PrivacyInfo.xcprivacy`、数据流与元数据草稿。
-  - 现状：2026-12-10 本机首次跑通归档与导出（Apple Development Archive → Apple Distribution pkg + 商店描述文件），未上传、未 Validate；App Store Connect 应用记录、沙盒运行时矩阵与商店截图仍未完成。
+  - 现状：2026-12-10 本机跑通归档与导出（Apple Development Archive → Apple Distribution pkg + 商店描述文件）；维护者已完成 App Store Connect 应用记录创建、Organizer Validate 与首个构建 1.0.0 (4) 上传。TestFlight 验收、沙盒运行时矩阵、商店截图与送审仍未完成。
   - 验收：按 `docs/ops/mac-app-store-release.md` 阶段 1–5 留证；未授权不上传、不送审。
 - [ ] **验证 raw CDN 传播与发布回滚**：记录合并到 `rules` 分支后客户端看到新版本的时延；验证 `publishedAt` 递增、相同包幂等、坏包不发布。
 - [ ] **规则源可用性**：为 `rules` 分支/manifest 增加维护者侧监控（仅告警，不自动改数据）。

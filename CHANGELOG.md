@@ -11,6 +11,10 @@
 - 新增 `Apps/Mac/PrivacyInfo.xcprivacy`：声明无跟踪、无数据收集，仅读取自身 UserDefaults；`ITSAppUsesNonExemptEncryption=false`。
 - 新增 Mac App Store 运维文档：`docs/ops/mac-app-store-release.md`、`docs/ops/privacy-data-flow.md`、`docs/ops/mac-app-store-metadata.md`。
 
+### 变更
+
+- 2026-12-10 完成首个 Mac App Store 构建流程：本机归档、导出 pkg、维护者 Organizer Validate 与 Distribute App 上传（1.0.0 build 4，Bundle ID `com.easyindie.easyapiclock`）。未提交审核；TestFlight 验收、沙盒运行时矩阵与商店截图待完成。
+
 ### 修复
 
 - `validate-mas.sh` 按阶段校验签名：自动签名的 Archive 使用 Apple Development 与开发描述文件属正常，导出的 app/pkg 才强制 Apple Distribution 且无 `get-task-allow`；修正 entitlement 名称含点号时被 `plutil` keypath 误解析、可能静默读到空值的问题。

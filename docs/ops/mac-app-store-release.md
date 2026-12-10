@@ -18,13 +18,13 @@
 | 本地通知 | 已实现 | `UserNotificationScheduler`；沙盒签名构建的通知矩阵仍待实测 |
 | 登录时启动 | 已实现 | `SMAppService.mainApp`，仅用户主动开启后注册 |
 | 规则更新内容 | 声明式数据 | 有限 JSON + manifest + SHA-256；无脚本、无远程代码 |
-| 商店构建流程 | 本轮新增 | `make mas-archive` / `make mas-validate` + 本手册 |
-| 商店实际归档 | **未执行** | 需要 App Store 分发证书与描述文件；本轮没有证书，不能声称已通过 Validate |
+| 商店构建流程 | 本机已跑通 | 2026-12-10 `make mas-archive` 归档 + 导出 pkg；`make mas-validate` 通过 |
+| 商店实际归档 / Validate | 已完成（维护者） | 2026-12-10 维护者在本机 Xcode Organizer 对 1.0.0 (4) 完成 Validate App 并 Distribute App 上传到 App Store Connect；未附 Apple 原始输出，警告需后续补记 |
 | 隐私政策 | 本轮新增 | `site/privacy.html`（公开页面）+ 应用内「通用 → 隐私政策」入口 |
 | PrivacyInfo.xcprivacy | 本轮新增 | 无跟踪、无数据收集声明；macOS 当前不强制 required-reason 清单 |
 | App Privacy 问卷 | 草稿 | 见 `docs/ops/privacy-data-flow.md`，需按真实数据流复核后填写 |
 | 商店素材 / 元数据 | 草稿 | 见 `docs/ops/mac-app-store-metadata.md`；截图仍需真实设备制作 |
-| 沙盒运行时矩阵 | **未完成** | 阶段 3 清单逐项留待商店签名构建实测 |
+| 沙盒运行时矩阵 | **未完成** | 商店构建已上传；阶段 3 清单待用 TestFlight 构建实测 |
 
 ## 2. 阶段 0：前置条件（人工）
 
@@ -126,12 +126,25 @@ Scripts/validate-mas.sh .build/MAS/GudengMac.xcarchive
 
 ## 7. 阶段 5：上传、TestFlight 与送审（人工，需授权）
 
-1. Xcode Organizer 上传，或 Transporter 上传 `.pkg`。
-2. 在 App Store Connect 等待处理完成，处理所有错误与重要警告。
+1. ~~Xcode Organizer 上传，或 Transporter 上传 `.pkg`。~~ 2026-12-10 维护者已通过 Organizer 上传 1.0.0 (4)。
+2. 在 App Store Connect 等待处理完成，处理所有错误与重要警告（待记录）。
 3. 通过 TestFlight 安装商店构建，按阶段 3 清单验收。
 4. 复核隐私信息、截图、描述、审核备注、定价与销售地区。
 5. 确认发布方式（审核通过后手动发布或自动发布）。
 6. **由维护者明确确认后**提交 App Review。
+
+首个商店构建记录（2026-12-10，维护者操作）：
+
+| 项目 | 值 |
+|---|---|
+| 版本 / 构建号 | 1.0.0 (4) |
+| Archive | `.build/MAS/GudengMac.xcarchive`（Apple Development，Team 2N62934Y28，universal） |
+| 导出包 | `.build/MAS/export/GudengMac.pkg`，SHA-256 `1f62d099d71b220573afc20d762b3558eaa58314d64ce3eaa44f54c5a3e3a7bc` |
+| 签名 | `3rd Party Mac Developer Installer: Zhizhou Wang (2N62934Y28)`；app 为 Apple Distribution |
+| 描述文件 | `Mac Team Store Provisioning Profile: com.easyindie.easyapiclock`（2027-10-22 到期） |
+| 商店侧 | Organizer Validate + Distribute App 上传完成；处理结果与警告待补记 |
+
+后续每次上传必须递增 `CURRENT_PROJECT_VERSION`（下一个至少为 5），且不得覆盖已上传构建。
 
 本仓库没有任何自动上传或自动送审的工作流；阶段 6 的自动化在首轮手动上架成功后再评估。
 
