@@ -99,7 +99,21 @@ DeepSeek,API,价格,峰谷,时段,提醒,菜单栏,倒计时,Token,开发者工�
 | 登录时启动 | 用户主动开启后注册，符合审核指南 2.4.5 | `LoginItemController` |
 | 下载内容 | 仅声明式规则数据 | `docs/architecture/rules-and-data.md` |
 
-## 7. 提交前检查
+## 7. App Store Connect 执行清单（已授权，2026-12-10）
+
+维护者已授权完成 App Privacy、截图上传、元数据复核与送审。仍需在 App Store Connect 中执行：
+
+- [ ] App Privacy：按 `docs/ops/privacy-data-flow.md` 选择「不收集数据 / 不跟踪」，不添加第三方 SDK。
+- [ ] 截图：上传 `dist/store-screenshots/01-panel-2880x1800.png` 与 `02-settings-2880x1800.png`（2880×1800，16:10，无 alpha）。
+- [ ] 元数据：粘贴第 2/3/5 节的描述、关键词与审核备注；确认支持 URL、隐私政策 URL、类别、版权、年龄分级与出口合规。
+- [ ] 构建：选择 TestFlight 中的 1.0.0 (4)。
+- [ ] 定价与销售地区：免费；地区由维护者最终确认。
+- [ ] 发布方式：审核通过后手动发布（默认）。
+- [ ] 提交审核：确认以上全部完成后由维护者提交。
+
+若后续修改应用代码，需递增 `CURRENT_PROJECT_VERSION`（至少 5）并重新上传、Validate 与 TestFlight 验收。
+
+## 8. 提交前检查
 
 - [ ] 应用记录字段与第 1 节一致，Bundle ID 与归档一致。
 - [ ] 截图来自商店签名构建，规格与透明通道符合要求。

@@ -24,7 +24,7 @@
 | PrivacyInfo.xcprivacy | 本轮新增 | 无跟踪、无数据收集声明；macOS 当前不强制 required-reason 清单 |
 | App Privacy 问卷 | 草稿 | 见 `docs/ops/privacy-data-flow.md`，需按真实数据流复核后填写 |
 | 商店素材 / 元数据 | 草稿 | 见 `docs/ops/mac-app-store-metadata.md`；截图仍需真实设备制作 |
-| 沙盒运行时矩阵 | **未完成** | 商店构建已上传；阶段 3 清单待用 TestFlight 构建实测 |
+| 沙盒运行时矩阵 | 已完成（除标注项） | TestFlight 构建已验证规则缓存/更新成功与失败、预览与立即停止、14:00 强提醒、勿扰、通知拒绝、睡眠/唤醒、退出重启、登录项注册/注销与重新登录自动启动；macOS 13–15、Intel 真机与坏包回退待执行 |
 
 ## 2. 阶段 0：前置条件（人工）
 
@@ -147,6 +147,8 @@ Scripts/validate-mas.sh .build/MAS/GudengMac.xcarchive
 后续每次上传必须递增 `CURRENT_PROJECT_VERSION`（下一个至少为 5），且不得覆盖已上传构建。
 
 本仓库没有任何自动上传或自动送审的工作流；阶段 6 的自动化在首轮手动上架成功后再评估。
+
+维护者已明确授权 App Privacy 填写、商店截图上传、元数据复核与提交审核；实际操作仍需 App Store Connect 登录或 API 凭据。
 
 ## 8. 回滚
 
