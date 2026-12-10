@@ -21,7 +21,8 @@
 - 维护者授权完成 App Privacy、商店截图上传、元数据复核与提交审核；执行清单见 `docs/ops/mac-app-store-metadata.md`。
 - 2026-12-10 补充 App Store 推广文本（80 字符）并通过官方 API 写入；可在不重新提审的情况下更新。
 - 2026-12-10 销售范围移除欧盟/EEA 29 个地区（175→146），避免 DSA 交易商公开信息；中国大陆 ICP 备案号待取得后补充，不需要重新提审。
-- 2026-12-10 修复安装名：`PRODUCT_NAME`/`CFBundleName` 改为「谷蹬」，build 5 安装为 `谷蹬.app`；撤回 build 4 并重新提交 build 5（`WAITING_FOR_REVIEW`）。
+- 2026-12-10 修复安装名：`PRODUCT_NAME`/`CFBundleName` 改为「谷蹬」，build 5 安装为 `谷蹬.app` 并已通过 TestFlight 安装确认；撤回 build 4 并重新提交 build 5（`WAITING_FOR_REVIEW`）。
+- 2026-12-10 因当前仅中文界面，销售范围收窄为仅中国大陆；后续支持多语言再扩展。AX 遍历可稳定复现 SwiftUI 可访问性崩溃，已记录为风险。
 - 2026-12-10 16:36（北京时间）通过 App Store Connect 官方 API 提交 1.0.0 (4) 审核（`WAITING_FOR_REVIEW`）：元数据、4+、工具类别、审核联系人、2 张 2880×1800 截图、构建关联、CHN ¥1 与 175 个地区；发布方式为审核通过后手动发布。
 
 ### 修复

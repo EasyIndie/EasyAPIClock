@@ -434,6 +434,8 @@ Developer ID本地签名的谷蹬安装在/Applications/谷蹬.app，旧开发�
 
 商店签名归档本身（`make mas-archive`）与本机导出已跑通；本文件只记录运行时行为。
 
-2026-12-10 build 5 将 `PRODUCT_NAME` 改为「谷蹬」（安装为 `/Applications/谷蹬.app`），并撤回 build 4 重新提交。build 4 的运行时矩阵仍然有效（代码未变），但安装名验证、登录项路径与旧 `GudengMac.app` 清理需在 build 5 上补做。
+2026-12-10 build 5 将 `PRODUCT_NAME` 改为「谷蹬」，TestFlight 安装确认 `/Applications/谷蹬.app`（build 5、TestFlight 签名、收据、`PrivacyInfo.xcprivacy`），旧 `GudengMac.app` 已被替换，无残留。登录项旧 BTM 记录 `GudengMac` 已删除，新路径的「登录时启动」需在应用内重新开启。
+
+同一日再次用 AX 客户端遍历面板时复现 SwiftUI 可访问性崩溃（`谷蹬-2026-12-10-201000.ips`，栈与 build 4 相同），确认不是产物名问题；不要用 AX 自动化操作该面板，真实 VoiceOver 复核仍列为风险项。
 
 注销/重新登录后，当前代理进程仍存活于旧会话上下文：`screencapture`、AX、`logd`、System Events 在该上下文中不可用，因此重新登录证据取自 `ps`（ppid=1 与启动时间）与登录前的登录项记录，未使用截图或系统日志。应用本身运行正常。
