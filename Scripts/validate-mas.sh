@@ -227,8 +227,12 @@ ok "codesign 校验通过"
 if echo "$SIGN_INFO" | grep -q 'Authority=Developer ID Application'; then
   fail "使用 Developer ID Application 签名；这是站外分发产物，不是 App Store 构建。"
 fi
-if echo "$SIGN_INFO" | grep -qE 'Authority=(Apple Distribution|3rd Party Mac Developer Application)'; then
-  ok "签名身份为 App Store 分发证书"
+IS_TESTFLIGHT=0
+if echo "$SIGN_INFO" | grep -q 'Authority=TestFlight Beta Distribution'; then
+  IS_TESTFLIGHT=1
+fi
+if echo "$SIGN_INFO" | grep -qE 'Authority=(Apple Distribution|3rd Party Mac Developer Application|TestFlight Beta Distribution)'; then
+  ok "签名身份为 App Store / TestFlight 分发证书"
 elif [[ "$STAGE" == "archive" ]] && echo "$SIGN_INFO" | grep -q 'Authority=Apple Development'; then
   ok "Archive 使用 Apple Development 签名（自动签名的正常行为）；导出 pkg 时必须重签为分发证书"
 else
@@ -303,6 +307,8 @@ if [[ -f "$PROFILE" ]]; then
   else
     warn "描述文件缺少 ExpirationDate。"
   fi
+elif [[ "$IS_TESTFLIGHT" == "1" ]]; then
+  ok "TestFlight 安装的构建由系统重签，不嵌入描述文件（预期）"
 else
   warn "应用包没有 embedded.provisionprofile；App Store 分发通常应包含它，请用 Organizer 复核。"
 fi

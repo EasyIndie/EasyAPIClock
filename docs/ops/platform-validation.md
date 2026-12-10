@@ -398,21 +398,36 @@ Developer ID本地签名的谷蹬安装在/Applications/谷蹬.app，旧开发�
 - Gatekeeper：带 quarantine 的副本经 App Translocation 启动成功，菜单栏正常。
 - Pro（macOS 13.7.8 Intel）：安装到 `/Applications` 并清理旧 `/tmp` 实例后，实际收到「进入低价」通知横幅；系统通知设置中已有谷蹬记录。此前“没有入口”是旧实例/未安装到 Applications 造成的。
 
-## Mac App Store 签名构建矩阵（待执行）
+## Mac App Store 签名构建矩阵（2026-12-10 部分完成）
 
-商店渠道使用 App Store 分发签名与沙盒描述文件，行为可能与 Developer ID 版本不同，必须单独记录。执行步骤见 `docs/ops/mac-app-store-release.md` 阶段 3；在完成前不要写成已通过。
+构建：1.0.0 (4)，TestFlight 安装版 `/Applications/GudengMac.app`（Finder 显示「谷蹬」），签名 `TestFlight Beta Distribution`，含 `_MASReceipt`。普通用户点击操作下稳定；表中「已完成」只代表对应场景有记录，其余仍需补测。
 
-| 场景 | 结果（通过/受限/失败） | 证据 / 备注 |
+| 场景 | 结果 | 证据 / 备注 |
 |---|---|---|
-| 沙盒内规则缓存写入、读取与迁移 | 待执行 | 商店签名构建；记录容器路径 |
-| 规则更新成功 / 超时 / 坏包回退 | 待执行 | 与 Developer ID 版本结果对比 |
-| 通知授权允许 + 真实切换提醒 | 待执行 | 截图 + 通知中心记录 |
-| 通知授权拒绝后的降级 | 待执行 | 面板状态仍可用 |
-| 强提醒有界重复与「停止提醒」 | 待执行 | 记录停止生效时间 |
-| 关闭面板 / 退出应用 / 重启不补发 | 待执行 | 系统重启后检查 pending |
-| 专注模式、静音、睡眠 / 唤醒 | 待执行 | 如实记录受限原因，不承诺穿透 |
-| 登录时启动注册 / 注销 / 重新登录 | 待执行 | 系统登录项设置截图 |
-| macOS 13 与当前系统 | 待执行 | 未测系统继续如实标注 |
-| Apple silicon / Intel | 待执行 | 通用二进制 |
+| 沙盒内规则缓存读取 | 通过 | 设置显示「已下载规则 · 2026.11.30」，覆盖 2026-01-01 至 2027-12-31；重启后保留 |
+| 规则更新成功路径 | 通过 | 点击「检查规则更新」返回「已是最新规则包 2026.11.30。」（HTTPS 请求 + manifest 比对成功） |
+| 规则更新失败 | 通过 | `GUDENG_RULE_SOURCE=https://127.0.0.1:9/rules` 启动后点击检查：CFNetwork `Connection refused`，界面显示「检查失败」，规则仍为已下载 2026.11.30；失败状态不持久化，正常重启后恢复 |
+| 坏包 / 校验失败回退 | 待执行 | 需要本地可控规则源与受信证书；单元测试已覆盖，但商店构建未实测 |
+| 通知授权允许 + 预览送达 | 通过 | 预览请求加入后由 usernoted 记录投递；10 秒后自动清理（3 pending + 3 delivered） |
+| 预览「立即停止」 | 通过 | 13:31:39 加入，13:31:42 移除，未等自动结束 |
+| 通知授权拒绝后的降级 | 待执行 | 需在系统设置关闭通知后复测；预期面板仍可用 |
+| 真实切换提醒（14:00） | 待执行 | 需在 14:00 前保持应用运行并记录系统通知 |
+| 专注模式 / 静音 | 待执行 | 需开启专注后观察预览与正式提醒 |
+| 睡眠 / 唤醒后不补发 | 待执行 | 需真实睡眠一次并检查通知记录 |
+| 关闭面板后进程存活 | 通过 | 5 次开关 + 设置往返 + 20s 空转，进程存活，无新崩溃报告 |
+| 退出应用 / 重新启动 | 通过 | 退出后进程结束；重启后规则 2026.11.30、偏好、最近尝试记录保留；无历史通知重放（只有去重移除） |
+| 登录项注册 / 注销 | 通过 | `backgroundtaskmanagementd` 日志有 register/unregister（`2.com.easyindie.easyapiclock`）；测试后已注销，恢复原状态 |
+| 登录项重新登录生效 | 待执行 | 需要注销/重启登录验证 |
+| macOS 27.2 arm64 | 通过 | 本机 macOS 27.2（Xcode 27.2），以上记录均在此系统 |
+| macOS 13 / 14 / 15 | 待执行 | 无设备；不得写成已通过 |
+| Apple silicon / Intel | 部分 | 通用二进制静态校验通过；Intel 真机未测，Apple silicon 已运行 |
 
-2026-12-10 已由维护者完成商店签名归档、Organizer Validate 与首个构建（1.0.0 (4)）上传；下面的矩阵应在 App Store Connect / TestFlight 提供的商店签名构建上执行，而不是安装 `/Applications` 的 Developer ID 版本。
+### 已知风险：SwiftUI 可访问性递归崩溃（macOS 27.2）
+
+2026-12-10 用 AX 客户端遍历菜单栏面板属性时，谷蹬进程崩溃：`GudengMac-2026-12-10-133000.ips`，`EXC_BAD_ACCESS / SIGSEGV`，栈顶为 `SwiftUI AccessibilityNode.accessibilityLabel` → `AppKit NSAccessibilityEntryPointValueForAttribute` 递归，最终 `KERN_PROTECTION_FAILURE`（栈保护页）。同日纯点击操作（开关面板、设置、预览）未复现。
+
+- 影响待定：可能影响 VoiceOver 等真实辅助技术用户，也可能只在高频 AX 查询下触发；用户同时操作可能相关。
+- 处置：不要据此宣称可访问性通过；在 1.1.0 可访问性审计中优先用 VoiceOver 真机复核，必要时简化面板的 accessibility 组合/标签实现或向 Apple 反馈。
+- 自动化注意：验证脚本不要递归遍历 SwiftUI AX 树；优先系统日志与真实点击。
+
+商店签名归档本身（`make mas-archive`）与本机导出已跑通；本文件只记录运行时行为。
