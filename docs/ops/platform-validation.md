@@ -415,4 +415,4 @@ Developer ID本地签名的谷蹬安装在/Applications/谷蹬.app，旧开发�
 | macOS 13 与当前系统 | 待执行 | 未测系统继续如实标注 |
 | Apple silicon / Intel | 待执行 | 通用二进制 |
 
-商店签名归档本身也仍未执行：需要 App Store 分发证书与维护者授权，`make mas-archive` 不会上传任何内容。
+2026-12-10 已由维护者完成商店签名归档、Organizer Validate 与首个构建（1.0.0 (4)）上传；下面的矩阵应在 App Store Connect / TestFlight 提供的商店签名构建上执行，而不是安装 `/Applications` 的 Developer ID 版本。
