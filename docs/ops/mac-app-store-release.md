@@ -85,7 +85,7 @@ Scripts/validate-mas.sh .build/MAS/GudengMac.xcarchive
 
 校验项：Bundle ID、版本 / 纯数字构建号、最低系统 13.0、`LSUIElement`、类别、出口合规声明、arm64 + x86_64、内置 `Rules/manifest.json`、`PrivacyInfo.xcprivacy`、`codesign --verify --deep --strict`、分发签名身份、App Sandbox、网络客户端权限、无 `get-task-allow`、描述文件团队 / application-identifier / 到期时间、pkg 不是 Developer ID Installer 签名。
 
-本脚本只做本地静态检查：不联网、不访问 App Store Connect，也不能替代 Apple 的 Validate。
+本脚本只做本地静态检查：不联网、不访问 App Store Connect，也不能替代 Apple 的 Validate。TestFlight 安装的构建由 Apple 重签为 `TestFlight Beta Distribution`，脚本与正式商店构建一样接受该身份；正式 App Store 构建为 `Apple Distribution`。
 
 2026-12-10 首次本机实测（未上传、未 Validate）：`make mas-archive` 归档成功；Archive 校验通过（Apple Development、通用二进制、Sandbox、网络权限、无 `get-task-allow`）；`--export-only` 导出 `.build/MAS/export/GudengMac.pkg` 并通过分发签名、描述文件与 pkg 签名校验。导出时 Xcode 自动创建了 `Mac Team Store Provisioning Profile: com.easyindie.easyapiclock`，到期 2027-10-22。
 
