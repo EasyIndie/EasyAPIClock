@@ -9,7 +9,7 @@ XCODEGEN := .build/tools/xcodegen/bin/xcodegen
 XCODEBUILD := xcodebuild -project $(PROJECT)
 
 .DEFAULT_GOAL := help
-.PHONY: help bootstrap doctor tool generate test validate-rules rules-manifest rules-publish rules-publish-dry-run build-mac build-mac-universal build-mac-adhoc build-ios run-mac package-mac package-mac-notarized serve-test-rules test-rules icon format lint check-layers test-source-monitor check preview clean
+.PHONY: help bootstrap doctor tool generate test validate-rules rules-manifest rules-publish rules-publish-dry-run build-mac build-mac-universal build-mac-adhoc build-ios run-mac package-mac package-mac-notarized mas-archive mas-validate serve-test-rules test-rules icon format lint check-layers test-source-monitor test-mas-scripts check preview clean
 
 help:
 	@printf '%s\n' \
@@ -29,6 +29,8 @@ help:
 		'  make run-mac         ad-hoc 签名并启动 macOS 应用' \
 		'  make package-mac     Release 通用二进制 + zip/dmg（ad-hoc）' \
 		'  make package-mac-notarized  使用 Developer ID 公证并打包' \
+		'  make mas-archive    归档并导出 App Store 构建（需要团队证书，不上传）' \
+		'  make mas-validate   本地校验 App Store 产物（MAS_ARTIFACT=路径）' \
 		'  make serve-test-rules  生成近期切换测试规则并启动本地服务器' \
 		'  make test-rules      只生成测试规则包，不启动服务器' \
 		'  make icon            重新生成 macOS AppIcon 全套尺寸' \
@@ -36,6 +38,7 @@ help:
 		'  make lint            检查 Swift 格式' \
 		'  make check-layers    检查业务模块依赖边界' \
 		'  make test-source-monitor 官方来源维护工具离线测试' \
+		'  make test-mas-scripts    MAS 归档/校验脚本语法检查' \
 		'  make check           分层 + 规则 + 测试 + 格式 + 双端构建' \
 		'  make preview         在浏览器打开设计基准' \
 		'  make clean           清理生成物（不会删除源码）'
@@ -99,6 +102,12 @@ package-mac: generate
 package-mac-notarized: generate
 	@Scripts/package-mac.sh --notarize
 
+mas-archive: generate
+	@Scripts/archive-mas.sh
+
+mas-validate:
+	@Scripts/validate-mas.sh "$(MAS_ARTIFACT)"
+
 serve-test-rules:
 	@Scripts/serve-test-rules.sh
 
@@ -120,7 +129,12 @@ check-layers:
 test-source-monitor:
 	python3 -m unittest discover -s Scripts/tests -p 'test_official_pricing.py'
 
-check: check-layers test-source-monitor validate-rules test lint generate build-mac build-ios
+test-mas-scripts:
+	@bash -n Scripts/archive-mas.sh
+	@bash -n Scripts/validate-mas.sh
+	@echo "MAS scripts syntax OK."
+
+check: check-layers test-source-monitor test-mas-scripts validate-rules test lint generate build-mac build-ios
 
 preview:
 	open docs/handoff/design-preview.html
