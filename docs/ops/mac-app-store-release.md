@@ -104,21 +104,30 @@ Scripts/validate-mas.sh .build/MAS/谷蹬.xcarchive
 - `upload` 默认 `false`：仍然执行归档、导出 pkg、本地校验与 `altool --validate-app`；勾选 `true` 才会 `--upload-app`。
 - `submit` 默认 `false`：只有勾选且 `mac-app-store` GitHub Environment 的 Required reviewers 批准后，才会运行
   `asc-submit`；不会自动提交审核。
-- 归档使用 `release/apple-bundles.json` 通过 EasyRelease `apple-profiles` 生成/复用 `MAC_APP_STORE` profile，
-  再 manual signing 证书归档；证书从 secrets 注入临时 keychain。
+- 归档使用仓库 secret 注入的 Apple Distribution / Mac Installer Distribution / Apple Development 证书，
+  以及 `APPLE_MAS_PROFILE_BASE64`（`MAC_APP_STORE` `.provisionprofile`）；`signing_style: automatic`
+  让 Xcode 用 Apple Development + 本机 profile 归档，导出阶段再用 Apple Distribution + Mac Installer
+  Distribution 重签 pkg。`apple-profiles` 不能在当前 Team API Key（无 Admin 权限，`POST /profiles` 返回 403）
+  下现场创建 profile，因此不使用 `profile_config`。
 - 校验参数集中在本仓库 workflow/脚本：Bundle ID、`com.apple.security.app-sandbox` 与
   `com.apple.security.network.client`、内置 `Rules/manifest.json`、`PrivacyInfo.xcprivacy`、最低 macOS 13.0、
   `arm64 + x86_64`、导出 pkg 必须带 embedded profile。
-- 需要的仓库/组织 secrets：`APPLE_DISTRIBUTION_P12_BASE64` / `APPLE_DISTRIBUTION_P12_PASSWORD`、
-  `APPLE_MAC_INSTALLER_P12_BASE64` / `APPLE_MAC_INSTALLER_P12_PASSWORD`、`APPLE_ASC_API_KEY_ID` /
-  `APPLE_ASC_ISSUER_ID` / `APPLE_ASC_API_KEY`、`APPLE_TEAM_ID`。当前组织 secret 只有 Developer ID 证书，
-  MAS 分发证书需要按仓库授予或补充仓库 secret；没有这些凭据时 workflow 会在导入证书处失败，不应宣称 CI 已通过。
+- 需要的 secrets：仓库级 `APPLE_DISTRIBUTION_P12_BASE64` / `APPLE_DISTRIBUTION_P12_PASSWORD`、
+  `APPLE_MAC_INSTALLER_P12_BASE64` / `APPLE_MAC_INSTALLER_P12_PASSWORD`、
+  `APPLE_DEVELOPMENT_P12_BASE64` / `APPLE_DEVELOPMENT_P12_PASSWORD`、`APPLE_MAS_PROFILE_BASE64`；
+  组织级 `APPLE_ASC_API_KEY_ID` / `APPLE_ASC_ISSUER_ID` / `APPLE_ASC_API_KEY`、`APPLE_TEAM_ID`。
 - 本地仍可用 `DEVELOPMENT_TEAM=... make mas-archive` / `make mas-validate MAS_ARTIFACT=...`；脚本只是
   EasyRelease 的薄封装（`Scripts/easyrelease.sh` 固定 commit）。
 - 上传前把 `CURRENT_PROJECT_VERSION` 增加到尚未上传的构建号；workflow 也支持 dispatch 时临时覆盖
   `version` / `build_number`，但发布前必须回写 `project.yml` 与文档保持一致。
 
-首次使用前需在仓库 Environment 中创建 `mac-app-store` 并配置 Required reviewers；App Privacy、年龄分级、
+**验收记录（2026-12-31）：** 手动触发 `mas-release.yml` 运行
+[52934635683](https://github.com/EasyIndie/EasyAPIClock/actions/runs/52934635683)（`upload=false`、
+`submit=false`、`build_number=6`）：EasyRelease 归档成功，Archive 本地校验通过，导出 `谷蹬.pkg`
+并通过 pkg 内 app 校验；`altool --validate-app` 返回 `No errors validating archive`；`mas / submit`
+按预期跳过。本次未上传构建、未提交审核。
+
+首次使用 `submit` 前需在仓库 Environment 中创建 `mac-app-store` 并配置 Required reviewers；App Privacy、年龄分级、
 出口合规、价格/地区仍按第 2/4 节人工确认。`asc-submit` 尚未在真实 ASC 上验证，保持默认关闭。
 
 ## 4. 阶段 2：隐私与审核边界

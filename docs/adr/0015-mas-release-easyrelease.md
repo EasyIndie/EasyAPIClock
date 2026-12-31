@@ -17,11 +17,11 @@
   - `apple-mas-validate`：本地校验 `.app` / `.xcarchive` / `.pkg`，参数化 Bundle ID、版本、build、最低 macOS、架构、必需 entitlements、必需包内文件、profile 要求。
   - `.github/workflows/mas-release.yml`：独立于 `apple-release.yml` 的 reusable workflow；默认只归档/校验，`upload=false`，`submit=false`。
   - 复用并加强已有能力：`apple-mas-pkg` 支持直接注入证书；`apple-upload` 输出 Delivery/Request UUID；`apple-store` 支持按版本/build 过滤并输出 build id；新增受控 `asc-submit`（默认关闭）。
-- 本仓库保留：
-  - `release/apple-bundles.json`：本产品的 Bundle ID 与 `MAC_APP_STORE` profile 配置。
+- 本仓库保留/调整：
   - `Scripts/easyrelease.sh`：按固定 commit 获取 EasyRelease。
   - `Scripts/archive-mas.sh` / `Scripts/validate-mas.sh`：只做本仓库参数映射的薄封装，不再包含通用校验/归档逻辑。
-  - `.github/workflows/mas-release.yml`：手动触发调用 EasyRelease reusable workflow，固定 commit；`upload` 默认 false。
+  - `.github/workflows/mas-release.yml`：手动触发调用 EasyRelease reusable workflow，固定 commit；`upload` 默认 false；使用仓库 secrets 注入 MAS 证书、Apple Development 证书与 `APPLE_MAS_PROFILE_BASE64`，以 `signing_style: automatic` 归档。
+  - 不再保留 `release/apple-bundles.json` 与 `apple-profiles` 现场创建 profile 流程：当前 Team API Key 无 Admin 权限，`POST /profiles` 返回 403；profile 由维护者提前生成并以 secret 注入。
 - `submit` 必须同时满足 `submit=true` 与 `mac-app-store` Environment 审批；App Privacy、合规问卷、价格/地区仍为人工步骤，不由 workflow 自动填写。
 
 ## 不在范围
@@ -40,6 +40,7 @@
 
 ## 验证
 
-- 本地用 EasyRelease action 对 EasyAPIClock 1.0.0 完成 Archive → 导出 `.pkg` → Archive/pkg 双阶段校验（未上传）；`make test-mas-scripts` 检查脚本语法与 profile 配置 JSON。
+- 本地用 EasyRelease action 对 EasyAPIClock 1.0.0 完成 Archive → 导出 `.pkg` → Archive/pkg 双阶段校验（未上传）；`make test-mas-scripts` 检查脚本语法。
 - EasyRelease 本地 selftest 30 项通过，含新 action dry-run 与失败路径。
-- 真实 CI 归档/上传与 `asc-submit` 留待有凭据与测试应用验证；不写成已通过。
+- 2026-12-31 CI 手动 workflow 验收（[run 52934635683](https://github.com/EasyIndie/EasyAPIClock/actions/runs/52934635683)，`upload=false`、`submit=false`、`build_number=6`）：归档、Archive/pkg 本地校验、`altool --validate-app` 全部通过；未上传构建、未提交审核。
+- `upload=true` 真实上传、TestFlight 安装与 `asc-submit` 真实提交仍未执行；不写成已通过。

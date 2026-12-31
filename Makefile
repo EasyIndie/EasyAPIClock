@@ -133,8 +133,7 @@ test-mas-scripts:
 	@bash -n Scripts/archive-mas.sh
 	@bash -n Scripts/validate-mas.sh
 	@bash -n Scripts/easyrelease.sh
-	@python3 -c 'import json; json.load(open("release/apple-bundles.json"))'
-	@echo "MAS scripts syntax / config OK."
+	@echo "MAS scripts syntax OK."
 
 check: check-layers test-source-monitor test-mas-scripts validate-rules test lint generate build-mac build-ios
 
