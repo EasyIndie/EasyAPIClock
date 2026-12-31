@@ -125,7 +125,9 @@ Scripts/validate-mas.sh .build/MAS/谷蹬.xcarchive
 [52934635683](https://github.com/EasyIndie/EasyAPIClock/actions/runs/52934635683)（`upload=false`、
 `submit=false`、`build_number=6`）：EasyRelease 归档成功，Archive 本地校验通过，导出 `谷蹬.pkg`
 并通过 pkg 内 app 校验；`altool --validate-app` 返回 `No errors validating archive`；`mas / submit`
-按预期跳过。本次未上传构建、未提交审核。
+按预期跳过。本次未上传构建、未提交审核。清理 `apple-bundles.json` / 未使用 entitlements 参数后，
+再次运行 [52935575267](https://github.com/EasyIndie/EasyAPIClock/actions/runs/52935575267) 复验通过
+（仍为 `upload=false`、`submit=false`）。
 
 首次使用 `submit` 前需在仓库 Environment 中创建 `mac-app-store` 并配置 Required reviewers；App Privacy、年龄分级、
 出口合规、价格/地区仍按第 2/4 节人工确认。`asc-submit` 尚未在真实 ASC 上验证，保持默认关闭。
