@@ -121,7 +121,7 @@ DeepSeek,API,价格,峰谷,时段,提醒,菜单栏,倒计时,Token,开发者工�
 - [x] 合规问卷：维护者在网页完成 `SECURITYASF395E` 与 `AIGENERATEFD1DE`，否则提交会被 409 阻止。
 - [ ] 中国大陆 ICP 备案号：审核期间并行办理；取得后在「App 合规 → 中国大陆 ICP 备案号」填入，不需要重新提审。
 
-若后续修改应用代码，需递增 `CURRENT_PROJECT_VERSION`（至少 5）并重新上传、Validate 与 TestFlight 验收。
+若后续修改应用代码，需递增 `CURRENT_PROJECT_VERSION`（build 5、6 已上传，下一个至少为 7）并重新上传、Validate 与 TestFlight 验收。
 
 ## 8. 提交前检查
 

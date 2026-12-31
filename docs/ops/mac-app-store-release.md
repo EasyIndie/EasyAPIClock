@@ -21,6 +21,7 @@
 | 商店构建流程 | 本机 + EasyRelease | 2026-12-10 本机归档/导出通过；2026-12-31 起本地脚本改为委托 EasyRelease `apple-mas-archive` / `apple-mas-validate`，并新增手动复用 workflow `mas-release.yml` |
 | 商店实际归档 / Validate | 已完成（维护者） | 2026-12-10 维护者在本机 Xcode Organizer 对 1.0.0 (4) 完成 Validate App 并 Distribute App 上传到 App Store Connect；未附 Apple 原始输出，警告需后续补记 |
 | 送审 | 已提交 | 2026-12-10 16:36 提交 1.0.0 (4)；因安装名显示 `GudengMac`，21:39 撤回 build 4 并重新提交 build 5（`3308dcb8-d986-40cc-b24d-60fa6b6b118b`），状态 `WAITING_FOR_REVIEW`。截图、元数据、价格（基准 CHN ¥1）与地区通过官方 API/网页完成；销售范围仅中国大陆（1 个地区；先只上架中国区），DSA 非交易商；中国大陆 ICP 备案号待取得后填入 |
+| 后续构建 | 已上传 / TestFlight | 2026-12-31 通过复用 workflow 上传 1.0.0 build 6（Delivery/ASC build `875b0193-5085-4fa8-bdb4-4f8dfd8bc201`），`VALID`、内部 `IN_BETA_TESTING`；本机 TestFlight 已安装 `/Applications/谷蹬.app` 1.0.0 (6)，未关联到当前审核版本 |
 | 隐私政策 | 本轮新增 | `site/privacy.html`（公开页面）+ 应用内「通用 → 隐私政策」入口 |
 | PrivacyInfo.xcprivacy | 本轮新增 | 无跟踪、无数据收集声明；macOS 当前不强制 required-reason 清单 |
 | App Privacy 问卷 | 草稿 | 见 `docs/ops/privacy-data-flow.md`，需按真实数据流复核后填写 |
@@ -118,8 +119,7 @@ Scripts/validate-mas.sh .build/MAS/谷蹬.xcarchive
   组织级 `APPLE_ASC_API_KEY_ID` / `APPLE_ASC_ISSUER_ID` / `APPLE_ASC_API_KEY`、`APPLE_TEAM_ID`。
 - 本地仍可用 `DEVELOPMENT_TEAM=... make mas-archive` / `make mas-validate MAS_ARTIFACT=...`；脚本只是
   EasyRelease 的薄封装（`Scripts/easyrelease.sh` 固定 commit）。
-- 上传前把 `CURRENT_PROJECT_VERSION` 增加到尚未上传的构建号；workflow 也支持 dispatch 时临时覆盖
-  `version` / `build_number`，但发布前必须回写 `project.yml` 与文档保持一致。
+- 上传前把 `CURRENT_PROJECT_VERSION` 增加到尚未上传的构建号；当前 `project.yml` 已准备为 `7`（build 5、6 已上传）；workflow 也支持 dispatch 时临时覆盖 `version` / `build_number`，但发布前必须回写 `project.yml` 与文档保持一致。
 
 **验收记录（2026-12-31）：** 手动触发 `mas-release.yml` 运行
 [52934635683](https://github.com/EasyIndie/EasyAPIClock/actions/runs/52934635683)（`upload=false`、
@@ -138,10 +138,9 @@ Scripts/validate-mas.sh .build/MAS/谷蹬.xcarchive
   `mas / submit` 按预期跳过，未提交审核。
 - 上传后立即查询 builds 会因处理延迟为空，因此 EasyRelease `asc_build_id` 输出改为直接使用
   altool Delivery UUID（实测与 ASC build id 一致）。
-- 未执行：在测试设备上通过 TestFlight 实际安装 build 6；维护者可在 TestFlight 中确认。
+- TestFlight 实际安装：2026-12-31 本机 `/Applications/谷蹬.app` 已确认为 1.0.0 (6)，`TestFlight Beta Distribution` 签名、含 `_MASReceipt`、进程运行中；包内 `Rules/manifest.json`（bundle 2026.11.30）与 `PrivacyInfo.xcprivacy` 存在，entitlements 含 app-sandbox/network.client。
 
-首次使用 `submit` 前需在仓库 Environment 中创建 `mac-app-store` 并配置 Required reviewers；App Privacy、年龄分级、
-出口合规、价格/地区仍按第 2/4 节人工确认。`asc-submit` 尚未在真实 ASC 上验证，保持默认关闭。
+仓库 Environment `mac-app-store` 已配置 Required reviewers（`wangzhizhou`）；`submit=true` 需要该 Environment 审批后才会执行 `submit` job。App Privacy、年龄分级、出口合规、价格/地区仍按第 2/4 节人工确认。`asc-submit` 已通过当前 `WAITING_FOR_REVIEW` 版本的只读 dry-run 与不重复提交检查（返回 `already-active`，无写入）；真实创建新 submission 仍待下一版本/审核结果验证，保持默认关闭。
 
 ## 4. 阶段 2：隐私与审核边界
 
@@ -194,7 +193,7 @@ Scripts/validate-mas.sh .build/MAS/谷蹬.xcarchive
 | 描述文件 | `Mac Team Store Provisioning Profile: com.easyindie.easyapiclock`（2027-10-22 到期） |
 | 商店侧 | Organizer Validate + Distribute App 上传完成；处理结果与警告待补记 |
 
-后续每次上传必须递增 `CURRENT_PROJECT_VERSION`（下一个至少为 5），且不得覆盖已上传构建。
+后续每次上传必须递增 `CURRENT_PROJECT_VERSION`（build 5 与 build 6 已上传，下一个至少为 `7`），且不得覆盖已上传构建。
 
 本仓库现在提供手动 `mas-release.yml`（默认 `upload=false`、`submit=false`，提交需 Environment 审批），不再是自动上传或自动送审；正式发布与区域合规仍由维护者确认。
 

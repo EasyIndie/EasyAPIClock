@@ -432,10 +432,17 @@ Developer ID本地签名的谷蹬安装在/Applications/谷蹬.app，旧开发�
 - 自动化注意：验证脚本不要递归遍历 SwiftUI AX 树；优先系统日志与真实点击。
 - 2026-12-10 补充：锁屏状态下开启 VoiceOver 并发送 12 次导航未复现崩溃，但无法确认面板被实际遍历。解锁后再次开启 VoiceOver、打开设置面板并导航 15 步，面板与设置导航正常、进程未退出、无新崩溃报告；基础导航可用，但这不等于完整可访问性审计（对比度、动态字体、键盘焦点、完整 VoiceOver 朗读仍需逐项记录），AX 崩溃风险仍保留。
 
-商店签名归档本身（`make mas-archive`）与本机导出已跑通；本文件只记录运行时行为。
+商店签名归档本身已由 EasyRelease `apple-mas-archive` 复用（`make mas-archive` 为薄封装），本机导出已跑通；本文件只记录运行时行为。
 
 2026-12-10 build 5 将 `PRODUCT_NAME` 改为「谷蹬」，TestFlight 安装确认 `/Applications/谷蹬.app`（build 5、TestFlight 签名、收据、`PrivacyInfo.xcprivacy`），旧 `GudengMac.app` 已被替换，无残留。登录项旧 BTM 记录 `GudengMac` 已删除，新路径的「登录时启动」需在应用内重新开启。
 
 同一日再次用 AX 客户端遍历面板时复现 SwiftUI 可访问性崩溃（`谷蹬-2026-12-10-201000.ips`，栈与 build 4 相同），确认不是产物名问题；不要用 AX 自动化操作该面板，真实 VoiceOver 复核仍列为风险项。
 
 注销/重新登录后，当前代理进程仍存活于旧会话上下文：`screencapture`、AX、`logd`、System Events 在该上下文中不可用，因此重新登录证据取自 `ps`（ppid=1 与启动时间）与登录前的登录项记录，未使用截图或系统日志。应用本身运行正常。
+
+## 2026-12-31 · TestFlight build 6 安装确认
+
+- 构建：`1.0.0 (6)`，通过复用后的 `mas-release.yml` 上传（run 52941922413，Delivery/ASC build `875b0193-5085-4fa8-bdb4-4f8dfd8bc201`）；ASC `VALID`、`internalBuildState=IN_BETA_TESTING`。
+- 本机安装：`/Applications/谷蹬.app` 为 `1.0.0 (6)`、Bundle ID `com.easyindie.easyapiclock`、签名 `TestFlight Beta Distribution`（Team `2N62934Y28`）、含 `_MASReceipt/receipt`，TestFlight 重签构建无 embedded.provisionprofile（预期）。
+- 进程运行中：`/Applications/谷蹬.app/Contents/MacOS/谷蹬`；包内 `Rules/manifest.json`（bundle `2026.11.30`）与 `PrivacyInfo.xcprivacy` 存在；entitlements 含 `com.apple.security.app-sandbox`、`com.apple.security.network.client` 与 `beta-reports-active`。
+- build 6 与 build 5 为同一代码基线；未重复执行完整交互运行时矩阵，也未做 AX 自动化（可访问性崩溃风险仍保留）。当前审核版本仍为 1.0.0 build 5 `WAITING_FOR_REVIEW`。
