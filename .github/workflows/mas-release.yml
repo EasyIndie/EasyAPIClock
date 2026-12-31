@@ -1,0 +1,87 @@
+name: Mac App Store Release
+
+# 手动触发：归档 / 导出 / 本地校验 / altool validate，可选上传。
+# 默认 upload=false，不提交审核；提交审核需要 submit=true + mac-app-store Environment 审批。
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "要构建的 ref；留空使用当前触发 ref"
+        type: string
+        default: ""
+      version:
+        description: "版本号；留空读取 project.yml"
+        type: string
+        default: ""
+      build_number:
+        description: "构建号；留空读取 project.yml"
+        type: string
+        default: ""
+      upload:
+        description: "上传到 App Store Connect（false 只做 validate）"
+        type: boolean
+        default: false
+      submit:
+        description: "提交 App Review（需 mac-app-store Environment 审批）"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      build: ${{ steps.version.outputs.build }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - name: Read version and build
+        id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_BUILD: ${{ inputs.build_number }}
+        run: |
+          set -euo pipefail
+          VERSION="${INPUT_VERSION:-$(awk -F '"' '/MARKETING_VERSION:/ { print $2; exit }' project.yml)}"
+          BUILD="${INPUT_BUILD:-$(awk -F '"' '/CURRENT_PROJECT_VERSION:/ { print $2; exit }' project.yml)}"
+          [[ -n "$VERSION" && -n "$BUILD" ]]
+          printf 'version=%s\n' "$VERSION" >> "$GITHUB_OUTPUT"
+          printf 'build=%s\n' "$BUILD" >> "$GITHUB_OUTPUT"
+
+  mas:
+    needs: prepare
+    uses: EasyIndie/EasyRelease/.github/workflows/mas-release.yml@c917bc31776ff4d161cbfc7f9bdb43a05c19da52
+    with:
+      runs_on: macos-15
+      kit_ref: c917bc31776ff4d161cbfc7f9bdb43a05c19da52
+      checkout_ref: ${{ inputs.ref || github.ref }}
+      app: EasyAPIClock
+      mode: archive
+      project: GudengClock.xcodeproj
+      scheme: GudengMac
+      configuration: Release
+      bundle_id: com.easyindie.easyapiclock
+      version: ${{ needs.prepare.outputs.version }}
+      build_number: ${{ needs.prepare.outputs.build }}
+      entitlements: Apps/Mac/GudengMac.entitlements
+      archs: "arm64 x86_64"
+      profile_config: release/apple-bundles.json
+      distribution_sha1: ${{ vars.APPLE_DISTRIBUTION_SHA1 || '01018C546B32A3F07A43344A0A3B0A53D3916D02' }}
+      build_command: Scripts/install-xcodegen.sh && make check
+      expected_min_macos: "13.0"
+      required_files: Contents/Resources/Rules/manifest.json,Contents/Resources/PrivacyInfo.xcprivacy
+      required_entitlements: com.apple.security.app-sandbox,com.apple.security.network.client
+      require_profile: true
+      validate: true
+      upload: ${{ inputs.upload }}
+      upload_artifact: true
+      dry_run: false
+      submit: ${{ inputs.submit }}
+      submit_environment: mac-app-store
+    secrets: inherit
