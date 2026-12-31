@@ -56,10 +56,10 @@ jobs:
 
   mas:
     needs: prepare
-    uses: EasyIndie/EasyRelease/.github/workflows/mas-release.yml@5299e90d9bb868cc95e53c0c561d1a7e89312555
+    uses: EasyIndie/EasyRelease/.github/workflows/mas-release.yml@53549b313172e914e89405ae5e0479f5d4ecb499
     with:
       runs_on: macos-15
-      kit_ref: 5299e90d9bb868cc95e53c0c561d1a7e89312555
+      kit_ref: 53549b313172e914e89405ae5e0479f5d4ecb499
       checkout_ref: ${{ inputs.ref || github.ref }}
       app: EasyAPIClock
       mode: archive
@@ -69,7 +69,6 @@ jobs:
       bundle_id: com.easyindie.easyapiclock
       version: ${{ needs.prepare.outputs.version }}
       build_number: ${{ needs.prepare.outputs.build }}
-      entitlements: Apps/Mac/GudengMac.entitlements
       archs: "arm64 x86_64"
       signing_style: automatic
       build_command: Scripts/install-xcodegen.sh && make check

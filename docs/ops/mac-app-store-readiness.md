@@ -2,7 +2,7 @@
 
 核对：2026-10-26；2026-12-10 更新。范围：谷蹬的原生macOS应用；初查仅调研，没有上传、申请证书、签名公证或修改部署目标。结论是准备清单，不是审核通过保证。
 
-**2026-12-10 进展：** 仓库侧已补齐 MAS 归档/导出/本地校验脚本（`Scripts/archive-mas.sh`、`Scripts/validate-mas.sh`）、公开隐私政策页与应用内入口、`PrivacyInfo.xcprivacy`、数据流清单与商店元数据草稿。商店侧动作（证书、归档 Validate、上传、TestFlight、送审）仍未执行，需要维护者账号与明确授权。执行手册见 [`mac-app-store-release.md`](mac-app-store-release.md)，数据流见 [`privacy-data-flow.md`](privacy-data-flow.md)，文案与截图清单见 [`mac-app-store-metadata.md`](mac-app-store-metadata.md)。
+**2026-12-31 进展：** 仓库侧 MAS 归档/导出/本地校验已改为固定 commit 的 EasyRelease 复用（`Scripts/archive-mas.sh`、`Scripts/validate-mas.sh`），并新增手动 `.github/workflows/mas-release.yml`；CI 已用 `upload=false` 完成归档、pkg 校验与 `altool --validate-app`（run 52934635683，未上传）。公开隐私政策页与应用内入口、`PrivacyInfo.xcprivacy`、数据流清单与商店元数据草稿已具备。上传、TestFlight、送审与维护者授权仍未执行。执行手册见 [`mac-app-store-release.md`](mac-app-store-release.md)，数据流见 [`privacy-data-flow.md`](privacy-data-flow.md)，文案与截图清单见 [`mac-app-store-metadata.md`](mac-app-store-metadata.md)。
 
 ## 版本与构建
 

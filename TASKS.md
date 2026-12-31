@@ -66,7 +66,7 @@
 - [ ] **倒计时刷新边界**：验证跨分钟、跨日、系统时间跳变时无重复/漏排通知；补测试或手动记录。
 - [ ] **通知点击行为**：评估点击通知打开面板/设置的原生方案；无法实现时在文档中明确。
 - [ ] **进程退出语义**：验证退出应用后已排定通知的可达性，并把结论写入产品文档与设置说明。
-- [ ] **App Store 上架准备**：仓库侧已完成 MAS 归档/校验脚本（`make mas-archive` / `make mas-validate`，2026-12-31 起委托 EasyRelease 固定 commit）、公开隐私政策与应用内入口、`PrivacyInfo.xcprivacy`、数据流与元数据草稿；新增手动复用 workflow `.github/workflows/mas-release.yml`（ADR-0015）。
+- [ ] **App Store 上架准备**：仓库侧已完成 MAS 归档/校验脚本（`make mas-archive` / `make mas-validate`，2026-12-31 起委托 EasyRelease 固定 commit）、公开隐私政策与应用内入口、`PrivacyInfo.xcprivacy`、数据流与元数据草稿；新增手动复用 workflow `.github/workflows/mas-release.yml`（ADR-0015）；2026-12-31 CI 验收（run 52934635683，`upload=false`、`build_number=6`）通过归档、pkg 校验与 `altool --validate-app`，未上传。
   - 现状：2026-12-10 完成归档、导出、Organizer Validate、1.0.0 (4) 上传与 TestFlight 安装；沙盒矩阵已覆盖规则缓存/更新成功与失败、预览与立即停止、14:00 强提醒、勿扰、通知拒绝、睡眠/唤醒、退出重启、登录项注册/注销与重新登录自动启动。登录项按维护者决定保留开启。
   - 2026-12-10 已通过官方 API 完成元数据、年龄分级、类别、审核联系人、截图上传、构建关联与审核提交（1.0.0 (4)，`WAITING_FOR_REVIEW`）；随后发现安装名显示 `GudengMac`，已把 `PRODUCT_NAME` 改为「谷蹬」、构建号升至 5，撤回 build 4 并重新提交 build 5（`3308dcb8-d986-40cc-b24d-60fa6b6b118b`）。价格基准 CHN ¥1、146 个地区；App Privacy 与合规问卷由维护者网页完成。
   - build 5 已安装并确认 `/Applications/谷蹬.app`，旧 `GudengMac.app` 已被替换；过期登录项 `GudengMac` 已删除，新路径需在应用内重新开启「登录时启动」。销售范围已收窄为仅中国大陆。

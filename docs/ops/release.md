@@ -219,7 +219,7 @@ gh run download <run-id> -n easyrelease-EasyAPIClock -D /tmp/preview
 Mac App Store 是独立渠道，**不复用**本手册的 Developer ID / 公证产物：
 
 - 归档、导出与本地校验：`DEVELOPMENT_TEAM=... make mas-archive`、`make mas-validate MAS_ARTIFACT=...`。脚本已改为固定 commit 的 EasyRelease `apple-mas-archive` / `apple-mas-validate` 薄封装（`Scripts/easyrelease.sh`），只做本地操作，不上传。
-- 手动 CI 归档/校验/可选上传：`.github/workflows/mas-release.yml` 调用 `EasyRelease/.github/workflows/mas-release.yml` 固定 commit；默认 `upload=false` 与 `submit=false`，提交审核必须在 `mac-app-store` Environment 审批后运行；契约见 ADR-0015。
+- 手动 CI 归档/校验/可选上传：`.github/workflows/mas-release.yml` 调用 `EasyRelease/.github/workflows/mas-release.yml` 固定 commit；默认 `upload=false` 与 `submit=false`，提交审核必须在 `mac-app-store` Environment 审批后运行；CI 使用仓库 secrets 注入 MAS 证书与 `APPLE_MAS_PROFILE_BASE64` profile（`signing_style: automatic`）；契约见 ADR-0015。
 - 完整流程、沙盒验收矩阵、商店侧人工步骤：`docs/ops/mac-app-store-release.md`。
 - 公开隐私政策（`site/privacy.html`）与应用内「设置 → 通用 → 隐私政策」入口；数据流与 App Privacy 答案见 `docs/ops/privacy-data-flow.md`。
 - 商店文案、截图规格与审核备注见 `docs/ops/mac-app-store-metadata.md`。

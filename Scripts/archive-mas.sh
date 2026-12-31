@@ -66,7 +66,6 @@ env \
   EASYRELEASE_EXPORT_METHOD="$EXPORT_METHOD" \
   EASYRELEASE_ARCHS="arm64 x86_64" \
   EASYRELEASE_BUNDLE_ID="com.easyindie.easyapiclock" \
-  EASYRELEASE_ENTITLEMENTS="$ROOT/Apps/Mac/GudengMac.entitlements" \
   EASYRELEASE_MIN_MACOS="13.0" \
   EASYRELEASE_REQUIRED_FILES="Contents/Resources/Rules/manifest.json,Contents/Resources/PrivacyInfo.xcprivacy" \
   EASYRELEASE_REQUIRED_ENTITLEMENTS="com.apple.security.app-sandbox,com.apple.security.network.client" \
