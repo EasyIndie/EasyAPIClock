@@ -129,6 +129,17 @@ Scripts/validate-mas.sh .build/MAS/谷蹬.xcarchive
 再次运行 [52935575267](https://github.com/EasyIndie/EasyAPIClock/actions/runs/52935575267) 复验通过
 （仍为 `upload=false`、`submit=false`）。
 
+**真实上传验收（2026-12-31）：** 手动触发 [52941922413](https://github.com/EasyIndie/EasyAPIClock/actions/runs/52941922413)
+（`upload=true`、`submit=false`、`version=1.0.0`、`build_number=6`）：
+- Archive、pkg 校验与 `altool --validate-app` 通过后，`altool --upload-app` 成功（`No errors uploading`），
+  Delivery UUID `875b0193-5085-4fa8-bdb4-4f8dfd8bc201`。
+- App Store Connect 查询：build 6（`875b0193-5085-4fa8-bdb4-4f8dfd8bc201`）状态 `VALID`，
+  `internalBuildState=IN_BETA_TESTING`、`externalBuildState=READY_FOR_BETA_SUBMISSION`；
+  `mas / submit` 按预期跳过，未提交审核。
+- 上传后立即查询 builds 会因处理延迟为空，因此 EasyRelease `asc_build_id` 输出改为直接使用
+  altool Delivery UUID（实测与 ASC build id 一致）。
+- 未执行：在测试设备上通过 TestFlight 实际安装 build 6；维护者可在 TestFlight 中确认。
+
 首次使用 `submit` 前需在仓库 Environment 中创建 `mac-app-store` 并配置 Required reviewers；App Privacy、年龄分级、
 出口合规、价格/地区仍按第 2/4 节人工确认。`asc-submit` 尚未在真实 ASC 上验证，保持默认关闭。
 
