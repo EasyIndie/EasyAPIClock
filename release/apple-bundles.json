@@ -1,0 +1,15 @@
+{
+  "bundles": [
+    {
+      "identifier": "com.easyindie.easyapiclock",
+      "name": "Gudeng Mac App Store",
+      "capabilities": [],
+      "profile_names": {
+        "appstore": "Gudeng Mac App Store"
+      },
+      "file_names": {
+        "appstore": "Gudeng-macos-appstore.provisionprofile"
+      }
+    }
+  ]
+}

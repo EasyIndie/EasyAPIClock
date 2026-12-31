@@ -18,7 +18,7 @@
 | 本地通知 | 已实现 | `UserNotificationScheduler`；沙盒签名构建的通知矩阵仍待实测 |
 | 登录时启动 | 已实现 | `SMAppService.mainApp`，仅用户主动开启后注册 |
 | 规则更新内容 | 声明式数据 | 有限 JSON + manifest + SHA-256；无脚本、无远程代码 |
-| 商店构建流程 | 本机已跑通 | 2026-12-10 `make mas-archive` 归档 + 导出 pkg；`make mas-validate` 通过 |
+| 商店构建流程 | 本机 + EasyRelease | 2026-12-10 本机归档/导出通过；2026-12-31 起本地脚本改为委托 EasyRelease `apple-mas-archive` / `apple-mas-validate`，并新增手动复用 workflow `mas-release.yml` |
 | 商店实际归档 / Validate | 已完成（维护者） | 2026-12-10 维护者在本机 Xcode Organizer 对 1.0.0 (4) 完成 Validate App 并 Distribute App 上传到 App Store Connect；未附 Apple 原始输出，警告需后续补记 |
 | 送审 | 已提交 | 2026-12-10 16:36 提交 1.0.0 (4)；因安装名显示 `GudengMac`，21:39 撤回 build 4 并重新提交 build 5（`3308dcb8-d986-40cc-b24d-60fa6b6b118b`），状态 `WAITING_FOR_REVIEW`。截图、元数据、价格（基准 CHN ¥1）与地区通过官方 API/网页完成；销售范围仅中国大陆（1 个地区；先只上架中国区），DSA 非交易商；中国大陆 ICP 备案号待取得后填入 |
 | 隐私政策 | 本轮新增 | `site/privacy.html`（公开页面）+ 应用内「通用 → 隐私政策」入口 |
@@ -52,7 +52,7 @@ security find-identity -v -p codesigning   # 需要 Apple Distribution 证书
 DEVELOPMENT_TEAM=ABCDE12345 make mas-archive
 ```
 
-`Scripts/archive-mas.sh` 会：
+`Scripts/archive-mas.sh` 会把本仓库的 scheme、entitlements、Bundle ID 与校验参数传给固定 commit 的 EasyRelease `apple-mas-archive`；它只做本仓库参数映射，不再包含通用归档/校验逻辑。流程会：
 
 1. 校验项目、Xcode 与 Apple Distribution 证书存在（缺证书直接失败，不降级为 ad-hoc）。
 2. 以 Release、`generic/platform=macOS`、`arm64 + x86_64`、自动签名归档到 `.build/MAS/谷蹬.xcarchive`。
@@ -95,6 +95,31 @@ Scripts/validate-mas.sh .build/MAS/谷蹬.xcarchive
 - 方式 A：Xcode → Window → Organizer → 选中 Archive → **Validate App**（需要账号已登录）。
 - 方式 B：Transporter.app 拖入 `.pkg` 并点击 **Verify**。
 - 处理全部阻断错误；警告需逐条记录判断理由。
+
+## 3.5 手动 CI workflow（EasyRelease 复用）
+
+`.github/workflows/mas-release.yml` 是 `workflow_dispatch` 手动入口，调用固定 commit 的
+`EasyIndie/EasyRelease/.github/workflows/mas-release.yml`（独立于 Developer ID 发布 workflow）。
+
+- `upload` 默认 `false`：仍然执行归档、导出 pkg、本地校验与 `altool --validate-app`；勾选 `true` 才会 `--upload-app`。
+- `submit` 默认 `false`：只有勾选且 `mac-app-store` GitHub Environment 的 Required reviewers 批准后，才会运行
+  `asc-submit`；不会自动提交审核。
+- 归档使用 `release/apple-bundles.json` 通过 EasyRelease `apple-profiles` 生成/复用 `MAC_APP_STORE` profile，
+  再 manual signing 证书归档；证书从 secrets 注入临时 keychain。
+- 校验参数集中在本仓库 workflow/脚本：Bundle ID、`com.apple.security.app-sandbox` 与
+  `com.apple.security.network.client`、内置 `Rules/manifest.json`、`PrivacyInfo.xcprivacy`、最低 macOS 13.0、
+  `arm64 + x86_64`、导出 pkg 必须带 embedded profile。
+- 需要的仓库/组织 secrets：`APPLE_DISTRIBUTION_P12_BASE64` / `APPLE_DISTRIBUTION_P12_PASSWORD`、
+  `APPLE_MAC_INSTALLER_P12_BASE64` / `APPLE_MAC_INSTALLER_P12_PASSWORD`、`APPLE_ASC_API_KEY_ID` /
+  `APPLE_ASC_ISSUER_ID` / `APPLE_ASC_API_KEY`、`APPLE_TEAM_ID`。当前组织 secret 只有 Developer ID 证书，
+  MAS 分发证书需要按仓库授予或补充仓库 secret；没有这些凭据时 workflow 会在导入证书处失败，不应宣称 CI 已通过。
+- 本地仍可用 `DEVELOPMENT_TEAM=... make mas-archive` / `make mas-validate MAS_ARTIFACT=...`；脚本只是
+  EasyRelease 的薄封装（`Scripts/easyrelease.sh` 固定 commit）。
+- 上传前把 `CURRENT_PROJECT_VERSION` 增加到尚未上传的构建号；workflow 也支持 dispatch 时临时覆盖
+  `version` / `build_number`，但发布前必须回写 `project.yml` 与文档保持一致。
+
+首次使用前需在仓库 Environment 中创建 `mac-app-store` 并配置 Required reviewers；App Privacy、年龄分级、
+出口合规、价格/地区仍按第 2/4 节人工确认。`asc-submit` 尚未在真实 ASC 上验证，保持默认关闭。
 
 ## 4. 阶段 2：隐私与审核边界
 
@@ -149,7 +174,7 @@ Scripts/validate-mas.sh .build/MAS/谷蹬.xcarchive
 
 后续每次上传必须递增 `CURRENT_PROJECT_VERSION`（下一个至少为 5），且不得覆盖已上传构建。
 
-本仓库没有任何自动上传或自动送审的工作流；阶段 6 的自动化在首轮手动上架成功后再评估。
+本仓库现在提供手动 `mas-release.yml`（默认 `upload=false`、`submit=false`，提交需 Environment 审批），不再是自动上传或自动送审；正式发布与区域合规仍由维护者确认。
 
 维护者已明确授权 App Privacy 填写、商店截图上传、元数据复核与提交审核；实际操作仍需 App Store Connect 登录或 API 凭据。
 

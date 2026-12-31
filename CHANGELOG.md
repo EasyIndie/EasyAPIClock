@@ -6,6 +6,7 @@
 
 ### 新增
 
+- Mac App Store 流程改为复用 EasyRelease 固定 commit（ADR-0015）：本仓库 `Scripts/archive-mas.sh` / `Scripts/validate-mas.sh` 只保留项目参数映射，通用归档/校验下沉到 EasyRelease `apple-mas-archive` / `apple-mas-validate`；新增手动 `.github/workflows/mas-release.yml`（固定 commit，默认 `upload=false`、`submit=false`，提交需 `mac-app-store` Environment 审批）与 `release/apple-bundles.json`。已在本地用 EasyRelease 对 1.0.0 (5) 完成 Archive → 导出 pkg → 双阶段校验（未上传）；CI 真实归档/上传与 `asc-submit` 尚待凭据/测试应用验证。
 - Mac App Store 发布准备：新增 `Scripts/archive-mas.sh`（App Store 分发签名归档 + 导出 pkg）与 `Scripts/validate-mas.sh`（本地校验 Bundle ID、版本、架构、最低系统、Sandbox、签名身份、描述文件与 pkg 签名），以及 `make mas-archive` / `make mas-validate`。脚本不联网上传、不提交审核；商店侧 Validate 与上传仍需维护者授权。
 - 公开隐私政策页 `site/privacy.html`，并在应用「设置 → 通用」增加隐私政策入口（Info.plist `GudengPrivacyPolicyURL`，只接受 HTTPS）。
 - 新增 `Apps/Mac/PrivacyInfo.xcprivacy`：声明无跟踪、无数据收集，仅读取自身 UserDefaults；`ITSAppUsesNonExemptEncryption=false`。
