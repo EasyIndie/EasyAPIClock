@@ -2,7 +2,7 @@
 
 核对：2026-10-26；2026-12-10 更新。范围：谷蹬的原生macOS应用；初查仅调研，没有上传、申请证书、签名公证或修改部署目标。结论是准备清单，不是审核通过保证。
 
-**2026-12-31 进展：** 仓库侧 MAS 归档/导出/本地校验已改为固定 commit 的 EasyRelease 复用（`Scripts/archive-mas.sh`、`Scripts/validate-mas.sh`），并新增手动 `.github/workflows/mas-release.yml`；CI 已用 `upload=false` 完成归档、pkg 校验与 `altool --validate-app`（run 52934635683），并用 `upload=true` 成功上传 build 6（run 52941922413，ASC `VALID`、TestFlight 内部 `IN_BETA_TESTING`，未提交审核）。公开隐私政策页与应用内入口、`PrivacyInfo.xcprivacy`、数据流清单与商店元数据草稿已具备。上传、TestFlight、送审与维护者授权仍未执行。执行手册见 [`mac-app-store-release.md`](mac-app-store-release.md)，数据流见 [`privacy-data-flow.md`](privacy-data-flow.md)，文案与截图清单见 [`mac-app-store-metadata.md`](mac-app-store-metadata.md)。
+**2026-12-31 进展：** 仓库侧 MAS 归档/导出/本地校验已改为固定 commit 的 EasyRelease 复用（`Scripts/archive-mas.sh`、`Scripts/validate-mas.sh`），并新增手动 `.github/workflows/mas-release.yml`；CI 已用 `upload=false` 完成归档、pkg 校验与 `altool --validate-app`（run 52934635683），并用 `upload=true` 成功上传 build 6（run 52941922413，ASC `VALID`、TestFlight 内部 `IN_BETA_TESTING`，未提交审核）。公开隐私政策页与应用内入口、`PrivacyInfo.xcprivacy`、数据流清单与商店元数据草稿已具备。上传与 TestFlight 已完成（build 6 本机安装确认）；送审已提交 1.0.0 build 5，等待 Apple 审核（`WAITING_FOR_REVIEW`）。执行手册见 [`mac-app-store-release.md`](mac-app-store-release.md)，数据流见 [`privacy-data-flow.md`](privacy-data-flow.md)，文案与截图清单见 [`mac-app-store-metadata.md`](mac-app-store-metadata.md)。
 
 ## 版本与构建
 

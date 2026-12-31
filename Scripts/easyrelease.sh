@@ -8,7 +8,7 @@
 set -u
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-EASYRELEASE_REF="${EASYRELEASE_REF:-9272217f9977f01819e6599d2d6d58f97aa31c32}"
+EASYRELEASE_REF="${EASYRELEASE_REF:-12f82bf3fcf55a27c3955db9cb7997775e076b3c}"
 EASYRELEASE_REPO_URL="${EASYRELEASE_REPO_URL:-https://github.com/EasyIndie/EasyRelease.git}"
 EASYRELEASE_CACHE="$ROOT/.build/easyrelease"
 

@@ -56,10 +56,10 @@ jobs:
 
   mas:
     needs: prepare
-    uses: EasyIndie/EasyRelease/.github/workflows/mas-release.yml@9272217f9977f01819e6599d2d6d58f97aa31c32
+    uses: EasyIndie/EasyRelease/.github/workflows/mas-release.yml@12f82bf3fcf55a27c3955db9cb7997775e076b3c
     with:
       runs_on: macos-15
-      kit_ref: 9272217f9977f01819e6599d2d6d58f97aa31c32
+      kit_ref: 12f82bf3fcf55a27c3955db9cb7997775e076b3c
       checkout_ref: ${{ inputs.ref || github.ref }}
       app: EasyAPIClock
       mode: archive

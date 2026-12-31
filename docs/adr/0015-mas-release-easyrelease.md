@@ -42,5 +42,6 @@
 
 - 本地用 EasyRelease action 对 EasyAPIClock 1.0.0 完成 Archive → 导出 `.pkg` → Archive/pkg 双阶段校验（未上传）；`make test-mas-scripts` 检查脚本语法。
 - EasyRelease 本地 selftest 30 项通过，含新 action dry-run 与失败路径。
-- 2026-12-31 CI 手动 workflow 验收（[run 52934635683](https://github.com/EasyIndie/EasyAPIClock/actions/runs/52934635683)，`upload=false`、`submit=false`、`build_number=6`）：归档、Archive/pkg 本地校验、`altool --validate-app` 全部通过；未上传构建、未提交审核。
-- `upload=true` 真实上传、TestFlight 安装与 `asc-submit` 真实提交仍未执行；不写成已通过。
+- 2026-12-31 CI 手动 workflow 验收（[run 52934635683](https://github.com/EasyIndie/EasyAPIClock/actions/runs/52934635683)，`upload=false`、`submit=false`、`build_number=6`）：归档、Archive/pkg 本地校验、`altool --validate-app` 全部通过。
+- 2026-12-31 真实上传（[run 52941922413](https://github.com/EasyIndie/EasyAPIClock/actions/runs/52941922413)，`upload=true`、`submit=false`、`build_number=6）：上传成功，Delivery/ASC build `875b0193-5085-4fa8-bdb4-4f8dfd8bc201`，ASC `VALID`、内部 `IN_BETA_TESTING`；本机 TestFlight 已安装 `/Applications/谷蹬.app` 1.0.0 (6)，含 `_MASReceipt`、TestFlight 签名与预期包内容。未提交审核。
+- `asc-submit` 只读 dry-run 对当前 `WAITING_FOR_REVIEW` 版本返回 `already-active` 且无写入；真实创建新 submission 仍待下一版本/审核结果验证。`mac-app-store` Environment 已配置 Required reviewers。
