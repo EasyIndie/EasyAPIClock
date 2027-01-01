@@ -32,6 +32,8 @@
 
 ### 修复
 
+- 清理 GitHub Actions 可处理的告警：`Official pricing` 将 `actions/cache` 从 v4 升级到 v6，消除 Node.js 20 弃用注解；`CI gate` 在 workflow 被并发取消时跳过，避免旧运行因 canceled job 误报失败；同步更新 CI 文档。上游 EasyRelease 已发布 `apple-v0.11.4`（`65457ee7a33b5d50bf38d35cb7fa9a6b7c2334c3`），升级 `actions/checkout@v7`、`actions/upload-artifact@v7`、`actions/setup-java@v6`，修复无效 action icon，并将 Archive 缺失 profile 的预期提示降为普通输出；本仓库相关 workflow 与 `Scripts/easyrelease.sh` 固定提交已同步。
+
 - Notarize preview workflow 改为从 `project.yml` 读取版本与构建号，不再硬编码 `1.0.0 (4)`；文档区分 EasyRelease workflow 固定提交与 kit_ref。
 
 - 产品页截图更新为 TestFlight build 5（谷蹬.app）的真实主面板与设置面板；主导航移除重复的「隐私」入口；页脚改为单行三栏：品牌、居中说明、链接；移动端纵向排列并保持可换行，同时修正移动端 `.wrap` 的 `min()` 写法。

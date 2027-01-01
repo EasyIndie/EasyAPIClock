@@ -142,7 +142,9 @@ jobs:
     name: CI gate
     runs-on: ubuntu-latest
     needs: [classify, test, build]
-    if: always()
+    # Skip the gate when the workflow itself was cancelled (for example a
+    # superseded pull_request run), so an old run is not reported as a failure.
+    if: always() && !cancelled()
     timeout-minutes: 5
     steps:
       - name: Verify required jobs

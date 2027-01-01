@@ -41,7 +41,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Restore official source cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .build/official-pricing/state.json
           key: official-pricing-state-${{ github.run_id }}
