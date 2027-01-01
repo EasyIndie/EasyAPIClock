@@ -6,7 +6,7 @@
 
 1. **Classify changes**（ubuntu）：比较 base/head，判断是否只有文档变更。
 2. **Rules + tests + lint**（macOS）与 **Build macOS + iOS**（macOS）：仅在代码变更时并行运行。
-3. **CI gate**（ubuntu）：始终运行，汇总结果。代码变更必须两项 macOS job 都成功；纯文档变更允许跳过 macOS job。
+3. **CI gate**（ubuntu）：在非取消场景下始终运行，汇总结果；若 workflow 因同一 ref 的新运行而被并发取消，则跳过 gate，旧运行只标记为 cancelled，避免误报失败。代码变更必须两项 macOS job 都成功；纯文档变更允许跳过 macOS job。
 
 分支保护的必需检查是 **`CI gate`**。`Rules + tests + lint` 与 `Build macOS + iOS` 仍会显示在 PR 上，但不再单独设为必需，避免文档 PR 因 job 被跳过而卡住。
 
